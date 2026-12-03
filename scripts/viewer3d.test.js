@@ -40,7 +40,7 @@ function controller() {
     showModal() { this.open = true; }
     close() { this.open = false; this.dispatchEvent(new Event('close')); }
   }
-  const slot = new Element(); slot.dataset.viewerSrc = '../viewers/3d/index.html?model=/works/1407-4/model.fbx&config=/works/1407-4/viewer.json&embed=1';
+  const slot = new Element(); slot.dataset.viewerSrc = '../viewers/3d/index.html?model=/works/1407-4/model.glb&config=/works/1407-4/viewer.json&embed=1';
   const preview = new Element('iframe'), open = new Element('button'); slot.append(preview, open);
   const document = { body: new Element('body'), documentElement: new Element(), createElement: tag => new Element(tag), querySelectorAll: () => [slot] };
   const window = new EventTarget(); Object.assign(window, { scrollX: 0, scrollY: 720, scrollTo(position) { this.scrollX = position.left; this.scrollY = position.top; } });
