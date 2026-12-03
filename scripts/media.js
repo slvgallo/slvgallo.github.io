@@ -71,6 +71,23 @@ function generateMediaHTML(mediaItem, isPriority = false, workTitle = '') {
           <iframe src="${urlAttribute(prSrc)}" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope; xr-spatial-tracking"></iframe>
         </div>`;
 
+      case 'viewer3d': {
+        const localAsset = (value, extension) => {
+          if (typeof value !== 'string' || !value.startsWith('/works/') || value.includes('..') || !extension.test(value)) {
+            throw new Error('3D model/config must be a local /works/ asset');
+          }
+          return value;
+        };
+        const model = localAsset(mediaItem.src, /\.(fbx|glb|gltf)$/i);
+        const config = localAsset(mediaItem.config, /\.json$/i);
+        const viewerSrc = '../viewers/3d/index.html?' + new URLSearchParams({ model, config, embed: '1' });
+        return `<div class="viewer3d" data-viewer-src="${urlAttribute(viewerSrc)}">
+          <iframe title="${escapeHtml(workTitle)} — Interactive 3D model"></iframe>
+          <button class="viewer3d-open" type="button" aria-label="Explore 3D model" title="Explore 3D model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+          <noscript><a href="${urlAttribute(viewerSrc)}">Explore 3D model</a></noscript>
+        </div>`;
+
+      }
       case 'sketchfab':
         let sfSrc = mediaItem.src;
         if (sfSrc.includes('/embed')) {
