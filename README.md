@@ -6,7 +6,7 @@ Personal website hosted on GitHub Pages: [slvgallo.github.io](https://slvgallo.g
 
 `FAT` (`works/1407-4.html`) uses the bundled `viewers/3d/` instead of Sketchfab.
 Source: `slvgallo/3d-viewer`, local snapshot `2698aacce2f99b54e99e3c0abde6815d4a149ae9`;
-model: `works/1407-4/model.fbx`. Three.js and its MIT license are included. The original
+model: `works/1407-4/model.glb`. Three.js and its MIT license are included. The original
 Desktop checkout is unchanged. Other Sketchfab works remain unchanged.
 
 Run `npm run dev`, then visit http://127.0.0.1:8080/works/1407-4.html.
@@ -49,7 +49,7 @@ approximation of the reference, not an offline-render match. Its contact shadow
 is a diffuse footprint rather than a physically traced silhouette. The final
 material and shadow were visually reviewed in Chrome on 2026-12-03.
 For a static comparison use
-`/viewers/3d/index.html?model=/works/1407-4/model.fbx&config=/works/1407-4/viewer.json&rotate=off`.
+`/viewers/3d/index.html?model=/works/1407-4/model.glb&config=/works/1407-4/viewer.json&rotate=off`.
 
 ## Shared 3D viewer configuration
 

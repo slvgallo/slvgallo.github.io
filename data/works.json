@@ -819,7 +819,7 @@
       },
       {
         "type": "viewer3d",
-        "src": "/works/1407-4/model.fbx",
+        "src": "/works/1407-4/model.glb",
         "config": "/works/1407-4/viewer.json"
       }
     ]
