@@ -818,8 +818,9 @@
         "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769403925/FAT-1_oplufv.png"
       },
       {
-        "type": "sketchfab",
-        "src": "https://sketchfab.com/models/e343d751287f46e9baac23783ed7bf14/embed"
+        "type": "viewer3d",
+        "src": "/works/1407-4/model.fbx",
+        "config": "/works/1407-4/viewer.json"
       }
     ]
   },

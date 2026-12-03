@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Viewer</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/lib/three/three.module.js",
+      "three/addons/": "./js/lib/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Model and work-specific settings are supplied via ?model=...&config=... -->
+  <div id="viewer">
+    <aside class="settings" id="settings-panel" aria-label="Settings" hidden>
+      <div class="panel-heading"><div><span class="viewer-eyebrow">SCENE</span><h2>Settings</h2></div><button id="close-settings" type="button" aria-label="Close settings">×</button></div>
+      <div class="scene-settings">
+      <label for="render-look">Look</label>
+      <select id="render-look"><option value="saved">Saved original</option><option value="studio">Soft studio</option></select>
+      <label for="view-mode">Navigation</label>
+      <select id="view-mode">
+        <option value="orbit">Orbit</option>
+        <option value="first-person">First Person</option>
+      </select>
+      <label for="background">Background</label>
+      <input id="background" type="color" value="#ebebeb">
+      <label><input id="auto-rotate" type="checkbox" checked> Auto-rotate</label>
+      <label><input id="floor" type="checkbox"> Grid</label>
+      <label title="Real-time shadows from the key light"><input id="contact-shadow" type="checkbox"> Shadows</label>
+      </div>
+      <details class="lighting" open>
+        <summary>Appearance</summary>
+        <form id="appearance-form">
+          <label for="geometry-mode">Shading
+            <select id="geometry-mode">
+              <option value="original">Original</option>
+              <option value="solid">Solid</option>
+              <option value="wireframe">Wireframe</option>
+              <option value="flat">Flat</option>
+              <option value="normals">Normals</option>
+            </select>
+          </label>
+          <div class="appearance-color">
+            <label><input id="override-color" type="checkbox">Override color</label>
+            <input id="model-color" type="color" value="#b8bec8" aria-label="Model color">
+          </div>
+          <button type="reset">Reset appearance</button>
+        </form>
+      </details>
+      <details class="lighting">
+        <summary>Lighting</summary>
+        <form id="lighting-form">
+          <label for="light-anchor">Light space
+            <select id="light-anchor">
+              <option value="model">Model</option>
+              <option value="camera">Camera</option>
+            </select>
+          </label>
+          <div class="light-row">
+            <label for="ambient-intensity">Ambient</label>
+            <input id="ambient-intensity" type="range" min="0" max="5" step="0.1" value="2.0">
+            <output for="ambient-intensity" id="ambient-value">2.0</output>
+            <input id="ambient-color" type="color" value="#ffffff" aria-label="Ambient color">
+          </div>
+          <div class="light-row">
+            <label for="key-intensity">Key light</label>
+            <input id="key-intensity" type="range" min="0" max="5" step="0.1" value="2.5">
+            <output for="key-intensity" id="key-value">2.5</output>
+            <input id="key-color" type="color" value="#ffffff" aria-label="Key light color">
+          </div>
+          <div class="light-row">
+            <label for="rim-intensity">Fill light</label>
+            <input id="rim-intensity" type="range" min="0" max="5" step="0.1" value="1.0">
+            <output for="rim-intensity" id="rim-value">1.0</output>
+            <input id="rim-color" type="color" value="#ebebff" aria-label="Fill light color">
+          </div>
+          <div class="light-row direction-row">
+            <label for="light-azimuth">Azimuth</label>
+            <input id="light-azimuth" type="range" min="-180" max="180" step="1" value="37">
+            <output for="light-azimuth" id="azimuth-value">37°</output>
+          </div>
+          <div class="light-row direction-row">
+            <label for="light-elevation">Elevation</label>
+            <input id="light-elevation" type="range" min="0" max="90" step="1" value="50">
+            <output for="light-elevation" id="elevation-value">50°</output>
+          </div>
+          <button type="reset">Reset lighting</button>
+        </form>
+      </details>
+    </aside>
+    <div class="status" id="status" role="status"></div>
+    <footer class="viewer-toolbar">
+      <div class="controls" id="controls" hidden>
+      <label for="clip">Animation</label>
+      <select id="clip"></select>
+      <button type="button" id="toggle" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playback-icon" d="M9 5v14M15 5v14"/></svg></button>
+      </div>
+      <div class="toolbar-actions">
+        <button id="settings-button" title="Settings" aria-label="Settings" type="button" aria-expanded="false" aria-controls="settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span class="sr-only">Settings</span></button>
+        <button id="fullscreen-button" type="button" title="Fullscreen" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="js/bootstrap.js"></script>
+</body>
+</html>

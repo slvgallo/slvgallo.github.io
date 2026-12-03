@@ -44,7 +44,8 @@ class DevServer {
       path.join(__dirname, '..', 'templates'),
       path.join(__dirname, '..', 'css'),
       path.join(__dirname, '..', 'js'),
-      path.join(__dirname, '..', 'works')
+      path.join(__dirname, '..', 'works'),
+      path.join(__dirname, '..', 'viewers')
     ];
 
     const watcher = chokidar.watch(watchPaths, {

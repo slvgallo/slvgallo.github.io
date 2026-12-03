@@ -1570,3 +1570,27 @@ html.lang-ja-active .lang-ja {
   width: 100%;
   pointer-events: none;
 }
+
+/* Shared 3D viewer: inline frame, expanded dialog and loading fallback. */
+.viewer3d { position:relative; width:100%; aspect-ratio:16/9; background:#ebebeb; margin-bottom:20px; }
+.viewer3d:last-child { margin-bottom:0; }
+/* Explicitly fill the aspect-ratio slot; percentage height alone can resolve
+   to the iframe default height and leave the toolbar above the bottom. */
+.viewer3d iframe { position:absolute; inset:0; display:block; width:100%; height:100%; border:0; }
+#project-media .viewer3d iframe { margin:0; }
+.viewer3d-open,.viewer3d-close { position:absolute; z-index:2; right:12px; bottom:10px; display:grid; place-items:center; width:44px; height:44px; padding:12px; border:0; background:transparent; color:#444; cursor:pointer; transition:opacity .2s; }
+.viewer3d-open svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; }
+.viewer3d.is-idle .viewer3d-open,.viewer3d-dialog.is-idle .viewer3d-close { opacity:0; }
+.viewer3d-open:focus-visible,.viewer3d-close:focus-visible { opacity:1!important; outline:2px solid #555; }
+.viewer3d-dialog { width:100vw; max-width:none; height:100dvh; max-height:none; padding:0; border:0; margin:0; background:#ebebeb; }
+.viewer3d-dialog::backdrop { background:#ebebeb; }
+.viewer3d-dialog iframe { width:100%; height:100%; border:0; display:block; }
+.viewer3d-close { top:max(10px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); bottom:auto; font-size:26px; }
+@media(max-width:767px) { .viewer3d { aspect-ratio:1/1; } }
+@media(prefers-reduced-motion:reduce) { .viewer3d-open,.viewer3d-close { transition:none; } }
+.viewer3d-feedback { position:absolute; z-index:3; inset:40% 16px auto; text-align:center; font-size:14px; color:#333; background:#ebebeb; padding:16px; }
+.viewer3d-feedback[hidden] { display:none; }
+.viewer3d-feedback button { font:inherit; color:inherit; background:transparent; border:1px solid #999; border-radius:3px; padding:8px 12px; cursor:pointer; }
+.viewer3d-dialog { overscroll-behavior:contain; }
+
+.viewer3d-open[hidden],.viewer3d-close[hidden] { display:none; }

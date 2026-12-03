@@ -332,7 +332,7 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
   copyAssets() {
     console.log('📦 Copying assets...');
 
-    const assets = ['css', 'js', 'img', 'data'];
+    const assets = ['css', 'js', 'img', 'data', 'viewers'];
     assets.forEach(asset => {
       const src = path.join(this.config.srcDir, asset);
       const dest = path.join(this.config.distDir, asset);
@@ -465,11 +465,21 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
         fs.readFileSync(path.join(this.config.dataDir, 'works.json'), 'utf8')
       );
 
+      const { resolveConfig } = await import('../viewers/3d/js/config.mjs');
       const ids = new Set();
       for (const work of works) {
         assertWorkId(work.id);
         if (ids.has(work.id)) throw new Error(`Duplicate work ID: ${work.id}`);
         ids.add(work.id);
+        for (const media of work.media || []) {
+          if (media.type !== 'viewer3d') continue;
+          this.generateMediaHTML(media); // Validate local URLs before filesystem access.
+          for (const asset of [media.src, media.config]) {
+            const file = path.join(this.config.srcDir, asset.slice(1));
+            if (!fs.existsSync(file) || !fs.statSync(file).isFile()) throw new Error(`Missing 3D asset: ${asset}`);
+          }
+          resolveConfig(fs.readJsonSync(path.join(this.config.srcDir, media.config.slice(1))));
+        }
       }
 
       // 生成
