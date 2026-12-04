@@ -1,32 +1,19 @@
 {
   "version": 1,
-  "look": "studio",
+  "look": "work",
   "settings": {
     "auto-rotate": true,
     "view-mode": "orbit"
   },
-  "presets": {
-    "saved": {
-      "background": "#ebebeb",
-      "floor": false,
-      "contact-shadow": false,
-      "geometry-mode": "original",
-      "override-color": false,
-      "model-color": "#b8bec8",
-      "light-anchor": "model",
-      "ambient-intensity": "2.0",
-      "ambient-color": "#ffffff",
-      "key-intensity": "2.5",
-      "key-color": "#ffffff",
-      "rim-intensity": "1.0",
-      "rim-color": "#ebebff",
-      "light-azimuth": "37",
-      "light-elevation": "50"
-    },
-    "studio": {
+  "camera": {
+    "framingPadding": 1.0
+  },
+  "work": {
+    "base": "studio",
+    "settings": {
       "background": "#fff3df",
       "floor": false,
-      "contact-shadow": true,
+      "contact-shadow": false,
       "geometry-mode": "solid",
       "override-color": true,
       "model-color": "#eeeeeb",
@@ -37,12 +24,8 @@
       "key-color": "#ffffff",
       "rim-intensity": "0.4",
       "rim-color": "#ffffff",
-      "light-azimuth": "-35",
+      "light-azimuth": "35",
       "light-elevation": "75"
     }
-  },
-  "camera": {
-    "framingPadding": 1.12
-  },
-  "rotationSpeed": 0.8377580409572781
+  }
 }

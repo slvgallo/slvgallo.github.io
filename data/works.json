@@ -560,8 +560,9 @@
         "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1770085691/Daybed-7_swugak.png"
       },
       {
-        "type": "sketchfab",
-        "src": "https://sketchfab.com/models/f41c4bc9985b453ab1744c3958148fdb/embed"
+        "type": "viewer3d",
+        "src": "/works/2210-2/model.glb",
+        "config": "/works/2210-2/viewer.json"
       }
     ]
   },
@@ -753,8 +754,9 @@
         "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769407633/StructuralStudy-2_lzkuqc.png"
       },
       {
-        "type": "sketchfab",
-        "src": "https://sketchfab.com/models/4ce3fa471bd14b93b9d7adb6e1e7fef9/embed"
+        "type": "viewer3d",
+        "src": "/works/1507-1/model.glb",
+        "config": "/works/1507-1/viewer.json"
       }
     ]
   },
@@ -837,8 +839,9 @@
         "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769411057/Tensegrity-1_u2apyt.png"
       },
       {
-        "type": "sketchfab",
-        "src": "https://sketchfab.com/models/ed9d4ddd143e4b68af6c1b01b2965c90/embed"
+        "type": "viewer3d",
+        "src": "/works/1407-3/model.glb",
+        "config": "/works/1407-3/viewer.json"
       }
     ]
   },
@@ -855,8 +858,9 @@
         "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769403915/GeodesicDome-1_tedsmz.png"
       },
       {
-        "type": "sketchfab",
-        "src": "https://sketchfab.com/models/4ef52e564ee64ad18951ad4f82caed22/embed"
+        "type": "viewer3d",
+        "src": "/works/1407-2/model.glb",
+        "config": "/works/1407-2/viewer.json"
       }
     ]
   },
@@ -944,8 +948,9 @@
         ]
       },
       {
-        "type": "sketchfab",
-        "src": "https://sketchfab.com/models/28dafda677cb4e689e04855c57536295/embed"
+        "type": "viewer3d",
+        "src": "/works/1401-1/model.glb",
+        "config": "/works/1401-1/viewer.json"
       }
     ]
   },

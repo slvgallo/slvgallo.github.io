@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "look": "work",
+  "settings": {
+    "auto-rotate": true,
+    "view-mode": "orbit"
+  },
+  "camera": {
+    "framingPadding": 1.0
+  },
+  "work": {
+    "base": "studio",
+    "settings": {
+      "background": "#ffffff",
+      "geometry-mode": "original",
+      "override-color": false,
+      "contact-shadow": false,
+      "ambient-intensity": "1.00",
+      "key-intensity": "1.0",
+      "rim-intensity": "0.15",
+      "light-azimuth": "35",
+      "light-elevation": "50",
+      "light-anchor": "model"
+    }
+  }
+}
