@@ -22,16 +22,18 @@ export class ModelAppearance {
         opacity: original.opacity,
         depthWrite: original.depthWrite,
       };
+      // Preserve GLTFLoader's fallback for models without NORMAL attributes.
+      const flatShading = original.flatShading === true || mode === 'flat';
       let material;
       if (mode === 'normals') {
-        material = new THREE.MeshNormalMaterial(options);
+        material = new THREE.MeshNormalMaterial({ ...options, flatShading });
       } else {
         options.color = overrideColor ? color : '#b8bec8';
         if (mode === 'wireframe') {
           material = new THREE.MeshBasicMaterial({ ...options, wireframe: true });
         } else {
           material = new THREE.MeshStandardMaterial({
-            ...options, roughness, envMapIntensity, metalness: 0, flatShading: mode === 'flat',
+            ...options, roughness, envMapIntensity, metalness: 0, flatShading,
           });
         }
         // 切り抜き用の透明度は、単色表示でも維持する。

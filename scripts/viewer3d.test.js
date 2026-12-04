@@ -2,12 +2,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { SiteBuilder } = require('./build');
 const works = require('../data/works.json');
-test('3D pilot defers iframe requests and replaces only FAT', () => {
+test('3D viewers defer requests and replace all Sketchfab embeds', () => {
   const pilots = works.filter(work => work.media?.some(media => media.type === 'viewer3d'));
-  assert.deepEqual(pilots.map(work => work.id), ['1407-4']);
-  assert.equal(works.filter(work => work.media?.some(media => media.type === 'sketchfab')).length, 5);
+  assert.deepEqual(pilots.map(work => work.id), ['2210-2', '1507-1', '1407-4', '1407-3', '1407-2', '1401-1']);
+  assert.equal(works.filter(work => work.media?.some(media => media.type === 'sketchfab')).length, 0);
   const builder = new SiteBuilder();
-  const html = builder.generateMediaHTML(pilots[0].media[1], false, 'FAT');
+  const html = builder.generateMediaHTML(pilots.find(work => work.id === '1407-4').media[1], false, 'FAT');
   assert.match(html, /data-viewer-src=/);
   assert.match(html, /viewers\/3d\/index.html/);
   assert.match(html, /config=%2Fworks%2F1407-4%2Fviewer.json/);
