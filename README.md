@@ -7,7 +7,7 @@ Personal website hosted on GitHub Pages: [slvgallo.github.io](https://slvgallo.g
 `FAT` (`works/1407-4.html`) uses the bundled `viewers/3d/` instead of Sketchfab.
 Source: `slvgallo/3d-viewer`, local snapshot `2698aacce2f99b54e99e3c0abde6815d4a149ae9`;
 model: `works/1407-4/model.glb`. Three.js and its MIT license are included. The original
-Desktop checkout is unchanged. Other Sketchfab works remain unchanged.
+Desktop checkout is unchanged. All six former Sketchfab works use the shared viewer.
 
 Run `npm run dev`, then visit http://127.0.0.1:8080/works/1407-4.html.
 
@@ -38,16 +38,11 @@ To revert the pilot, restore FAT's media type to `sketchfab` and its source to
 
 ### Saved render look
 
-The approved RGB(235,235,235) FAT defaults are preserved in
-`works/1407-4/viewer.json` as **Saved original**. FAT now opens with **Soft studio**; the standalone
-viewer without a look parameter still opens with Saved original. **Settings → Look → Soft studio** is an optional comparison: matte pale
-material, brighter lower hemisphere fill, gentler key lighting, warm background,
-and a soft procedural contact shadow. Select Saved original to restore the approved values.
-Presets do not change the camera, navigation, or auto-rotation. Settings are
-session-only; reloading FAT starts with Soft studio. Studio is a real-time
-approximation of the reference, not an offline-render match. Its contact shadow
-is a diffuse footprint rather than a physically traced silhouette. The final
-material and shadow were visually reviewed in Chrome on 2026-12-03.
+Look offers **Standard**, **Soft studio**, and **Custom**.
+Standard enables geometry-derived shadows; Soft studio defaults to shadows off.
+Each work opens with its own Custom, preserving its approved appearance.
+Presets do not change the camera, navigation, or auto-rotation. Session edits
+are reset on reload. Shadows use model geometry and a filtered shadow map.
 For a static comparison use
 `/viewers/3d/index.html?model=/works/1407-4/model.glb&config=/works/1407-4/viewer.json&rotate=off`.
 
@@ -61,18 +56,21 @@ Register a media item in `data/works.json` with `type: "viewer3d"`,
 configuration, copies both directories, and generates the lazy iframe URL.
 
 Configuration version 1:
-- `look`: `saved` or `studio` selects the initial render profile.
-- `settings`: common field values for this work (e.g. `auto-rotate`, `view-mode`).
-- `presets.saved` / `presets.studio`: per-look field overrides. Keys match the
-  controls in `viewers/3d/index.html`. See FAT's JSON for a complete example.
+- `look`: `saved`, `studio`, or `work` selects the initial Look.
+- `settings`: field values for Custom (e.g. `auto-rotate`, `view-mode`).
+- `work.base`: shared preset ID used as the base for Custom.
+- `work.settings`: work-specific overrides; keys match the viewer controls.
+- Add shared presets to `lookPresets` in `viewers/3d/js/render-presets.mjs`
+  with a unique ID, label, profile (`saved` or `studio`), and settings.
+  The Look menu is generated automatically; `work` is reserved.
 - `camera.framingPadding`: automatic framing margin, 1–3; FAT uses 1.12.
 - Optional `camera.position`, `camera.target`: three numbers in normalized model
   coordinates (longest dimension is 2). Specify both to control the starting view.
 - Optional `camera.modelRotation`: XYZ Euler angles in radians.
 - `rotationSpeed`: radians per second, 0–10.
 
-Order: built-in look → work settings → work look overrides → session edits.
-Reset lighting/appearance restores the selected look's **work-specific** values.
+Shared looks are independent of work overrides. Custom merge the base
+look, `settings`, and `work.settings`. Reset restores the selected Look.
 Reload restores the configured initial look. Expanded views receive the same
 configuration plus current session settings. Editing JSON does not change other
 works. `npm run dev` watches both `works/` and `viewers/`.
