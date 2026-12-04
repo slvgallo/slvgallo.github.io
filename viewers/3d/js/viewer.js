@@ -87,56 +87,37 @@ export class Viewer {
   }
 
   #setupContactShadow() {
-    this.renderer.shadowMap.type = THREE.VSMShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const shadow = this.lights.key.shadow;
-    shadow.mapSize.set(1024, 1024);
+    shadow.mapSize.set(2048, 2048);
     Object.assign(shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.1, far: 40 });
     shadow.camera.updateProjectionMatrix();
-    shadow.bias = -0.00001;
-    shadow.normalBias = 0.001;
-    shadow.radius = 4;
-    shadow.blurSamples = 8;
+    // Small depth/normal offsets suppress self-shadow stripes on thin surfaces.
+    shadow.bias = -0.0001;
+    shadow.normalBias = 0.004;
+    shadow.radius = 1;
     this.contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(30, 30),
       new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false, shadowSide: THREE.BackSide }));
     this.contactShadow.rotation.x = -Math.PI / 2;
-    this.contactShadow.position.y = 0;
+    // Keep the shadow receiver below model bottoms to avoid coplanar z-fighting.
+    // Models are normalized to a longest dimension of 2.
+    this.contactShadow.position.y = -0.002;
     this.contactShadow.receiveShadow = true;
     this.contactShadow.visible = false;
     this.modelPivot.add(this.contactShadow);
-    // Soft studio uses a diffuse contact approximation, avoiding a hard
-    // directional silhouette when comparing with an offline area-light render.
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 256;
-    const context = canvas.getContext('2d');
-    const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 124);
-    gradient.addColorStop(0, 'rgba(255,255,255,0.65)');
-    gradient.addColorStop(0.25, 'rgba(255,255,255,0.45)');
-    gradient.addColorStop(0.65, 'rgba(255,255,255,0.12)');
-    gradient.addColorStop(1, 'rgba(255,255,255,0)');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 256, 256);
-    this.softShadowTexture = new THREE.CanvasTexture(canvas);
-    this.softShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.7),
-      new THREE.MeshBasicMaterial({ map: this.softShadowTexture, color: '#756c5c', transparent: true, opacity: 0.32, depthWrite: false }));
-    this.softShadow.rotation.x = -Math.PI / 2;
-    this.softShadow.position.y = 0.001;
-    this.softShadow.visible = false;
-    this.modelPivot.add(this.softShadow);
+
   }
 
   setRenderProfile(name) {
     const studio = name === 'studio';
-    this.studioProfile = studio;
-    this.shadowStrength = studio ? 0.16 : 0.45;
+    this.shadowStrength = 0.45;
     this.lights.ambient.groundColor.set(studio ? '#f3f0e9' : '#3a3d42');
-    this.lights.key.shadow.radius = studio ? 20 : 4;
-    this.lights.key.shadow.blurSamples = studio ? 16 : 8;
+    this.lights.key.shadow.radius = 1;
     this.setAppearance({ roughness: studio ? 1 : 0.75, envMapIntensity: studio ? 0.3 : 1 });
   }
 
   setContactShadowVisible(visible) {
-    this.contactShadow.visible = visible && !this.studioProfile;
-    this.softShadow.visible = visible && Boolean(this.studioProfile);
+    this.contactShadow.visible = visible;
     this.lights.key.castShadow = this.contactShadow.visible;
     this.renderer.shadowMap.enabled = this.contactShadow.visible;
     // シャドウ有無によってマテリアルのシェーダー構成が変わる。
@@ -308,7 +289,7 @@ export class Viewer {
     }
     const shouldRotate = this.autoRotate && !this.activePointers.size && !this.heldKeys.size &&
       performance.now() - this.lastInteraction >= 5000;
-    const targetSpeed = shouldRotate ? (this.configuration.rotationSpeed ?? Math.PI * 2 / 7.5) : 0;
+    const targetSpeed = shouldRotate ? (this.configuration.rotationSpeed ?? 0.5) : 0;
     // 約1秒かけて加減速。指数補間を積分し、フレームレートによる差を抑える。
     const easingTime = 0.22;
     const decay = Math.exp(-delta / easingTime);
@@ -459,6 +440,10 @@ export class Viewer {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       for (const material of [].concat(mesh.material)) {
+        if (this.configuration.doubleSided) {
+          material.side = THREE.DoubleSide;
+          material.needsUpdate = true;
+        }
         if (material.isMeshPhongMaterial && !material.envMap) {
           material.envMap = this.reflectionTarget.texture;
           material.combine = THREE.MixOperation;
@@ -557,9 +542,6 @@ export class Viewer {
     this.grid.material.dispose();
     this.contactShadow.geometry.dispose();
     this.contactShadow.material.dispose();
-    this.softShadow.geometry.dispose();
-    this.softShadow.material.dispose();
-    this.softShadowTexture.dispose();
     this.lights.key.shadow.dispose();
     this.scene.environment = null;
     this.environmentTarget.dispose();

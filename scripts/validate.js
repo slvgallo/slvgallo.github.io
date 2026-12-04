@@ -13,7 +13,8 @@ class DataValidator {
     if (!work.id) {
       this.errors.push(`Work #${index}: Missing required field 'id'`);
     }
-    if (!work.title) {
+    // 未命名作品の明示的な空文字は許可し、欠落や型の誤りは検出する。
+    if (typeof work.title !== 'string') {
       this.errors.push(`Work #${index}: Missing required field 'title'`);
     }
 

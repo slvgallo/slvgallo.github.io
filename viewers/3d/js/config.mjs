@@ -1,4 +1,4 @@
-import { savedLook, studioLook } from './render-presets.mjs';
+import { savedLook, lookPresets } from './render-presets.mjs';
 
 const defaults = { ...savedLook, 'auto-rotate': true, 'view-mode': 'orbit' };
 const ranges = {
@@ -31,22 +31,30 @@ function settings(value = {}) {
 export function resolveConfig(raw = {}) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('Invalid viewer config');
   if (raw.version !== undefined && raw.version !== 1) throw Error('Unsupported viewer config version');
-  const look = raw.look ?? 'saved';
-  if (!['saved', 'studio'].includes(look)) throw Error('Invalid viewer look');
   const common = settings(raw.settings);
-  const presets = {
-    saved: { ...defaults, ...common, ...settings(raw.presets?.saved) },
-    studio: { ...defaults, ...studioLook, ...common, ...settings(raw.presets?.studio) },
-  };
+  const presets = {}, looks = {};
+  for (const [id, preset] of Object.entries(lookPresets)) {
+    presets[id] = { ...defaults, ...settings(preset.settings) };
+    looks[id] = { label: preset.label, profile: preset.profile };
+  }
+  const work = raw.work ?? {};
+  const base = work.base ?? 'studio';
+  if (!Object.hasOwn(lookPresets, base)) throw Error('Invalid work preset base');
+  presets.work = { ...presets[base], ...common, ...settings(work.settings) };
+  looks.work = { label: 'Custom', profile: lookPresets[base].profile };
+  const look = raw.look ?? 'saved';
+  if (!Object.hasOwn(presets, look)) throw Error('Invalid viewer look');
   const camera = { framingPadding: 1.12, ...raw.camera };
   if (!Number.isFinite(camera.framingPadding) || camera.framingPadding < 1 || camera.framingPadding > 3) throw Error('Invalid camera framingPadding');
   for (const key of ['position', 'target', 'modelRotation']) {
     if (camera[key] !== undefined && (!Array.isArray(camera[key]) || camera[key].length !== 3 || !camera[key].every(Number.isFinite))) throw Error(`Invalid camera ${key}`);
   }
   if (camera.position && camera.target && camera.position.every((v, i) => v === camera.target[i])) throw Error('Camera position must differ from target');
-  const rotationSpeed = raw.rotationSpeed ?? Math.PI * 2 / 7.5;
+  const rotationSpeed = raw.rotationSpeed ?? 0.5;
   if (!Number.isFinite(rotationSpeed) || rotationSpeed < 0 || rotationSpeed > 10) throw Error('Invalid rotationSpeed');
-  return { look, presets, camera, rotationSpeed };
+  const doubleSided = raw.doubleSided ?? false;
+  if (typeof doubleSided !== 'boolean') throw Error('Invalid doubleSided');
+  return { look, presets, looks, camera, rotationSpeed, doubleSided };
 }
 export async function loadConfig(url) {
   if (!url) return resolveConfig();

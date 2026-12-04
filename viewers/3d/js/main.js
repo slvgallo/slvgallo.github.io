@@ -141,6 +141,11 @@ lightingForm.addEventListener('reset', event => resetToPreset(event, lightingFor
 updateLighting();
 
 const renderLook = document.getElementById('render-look');
+renderLook.replaceChildren(...Object.entries(configuration.looks).map(([id, look]) => {
+  const option = document.createElement('option');
+  option.value = id; option.textContent = look.label;
+  return option;
+}));
 function currentPreset() { return configuration.presets[renderLook.value]; }
 function applyLook(name, initialize = false) {
   const preset = configuration.presets[name];
@@ -153,7 +158,7 @@ function applyLook(name, initialize = false) {
   applySettings();
 }
 function applySettings() {
-  viewer.setRenderProfile(renderLook.value);
+  viewer.setRenderProfile(configuration.looks[renderLook.value].profile);
   viewer.setViewMode(document.getElementById('view-mode').value);
   viewer.setAutoRotate(autoRotateButton.checked);
   viewer.setBackground(document.getElementById('background').value);
@@ -165,7 +170,7 @@ function applySettings() {
 renderLook.addEventListener('change', () => applyLook(renderLook.value));
 // Shareable comparison links without changing the saved startup defaults.
 const previewParams = new URLSearchParams(location.search);
-renderLook.value = ['saved', 'studio'].includes(previewParams.get('look')) ? previewParams.get('look') : configuration.look;
+renderLook.value = Object.hasOwn(configuration.presets, previewParams.get('look')) ? previewParams.get('look') : configuration.look;
 applyLook(renderLook.value, true);
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
   autoRotateButton.checked = false;
