@@ -18,7 +18,7 @@
       "ambient-intensity": "0.35",
       "key-intensity": "1.0",
       "rim-intensity": "0.15",
-      "light-azimuth": "37",
+      "light-azimuth": "35",
       "light-elevation": "50",
       "light-anchor": "model"
     }

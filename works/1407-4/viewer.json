@@ -24,7 +24,7 @@
       "key-color": "#ffffff",
       "rim-intensity": "0.4",
       "rim-color": "#ffffff",
-      "light-azimuth": "-35",
+      "light-azimuth": "35",
       "light-elevation": "75"
     }
   }

@@ -6,17 +6,7 @@
     "view-mode": "orbit"
   },
   "camera": {
-    "framingPadding": 1.12,
-    "position": [
-      2,
-      1.4,
-      -2.7
-    ],
-    "target": [
-      0,
-      0.4,
-      0
-    ]
+    "framingPadding": 1.0
   },
   "work": {
     "base": "studio",
@@ -25,10 +15,10 @@
       "geometry-mode": "original",
       "override-color": false,
       "contact-shadow": false,
-      "ambient-intensity": "0.35",
+      "ambient-intensity": "1.00",
       "key-intensity": "1.0",
       "rim-intensity": "0.15",
-      "light-azimuth": "145",
+      "light-azimuth": "35",
       "light-elevation": "50",
       "light-anchor": "model"
     }
