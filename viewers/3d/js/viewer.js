@@ -178,10 +178,12 @@ export class Viewer {
   }
 
   #updateLightAnchor() {
-    const anchor = this.lightAnchor === 'camera' ? this.camera : this.model;
-    if (anchor) {
-      anchor.getWorldPosition(this.lightRig.position);
-      anchor.getWorldQuaternion(this.lightRig.quaternion);
+    if (this.lightAnchor === 'camera') {
+      this.lightRig.position.copy(this.controls.target);
+      this.camera.getWorldQuaternion(this.lightRig.quaternion);
+    } else if (this.model) {
+      this.model.getWorldPosition(this.lightRig.position);
+      this.model.getWorldQuaternion(this.lightRig.quaternion);
     } else {
       this.lightRig.position.set(0, 0, 0);
       this.lightRig.quaternion.identity();
