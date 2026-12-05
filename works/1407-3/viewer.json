@@ -23,5 +23,6 @@
       "light-anchor": "model"
     }
   },
-  "rotationSpeed": 0.5
+  "rotationSpeed": 0.5,
+  "title": "Tensegrity"
 }
