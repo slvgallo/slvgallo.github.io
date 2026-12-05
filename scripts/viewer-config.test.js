@@ -5,6 +5,8 @@ test('work configuration merges defaults and isolates reset values per work', as
   const { resolveConfig } = await import('../viewers/3d/js/config.mjs');
   const fat = resolveConfig(JSON.parse(fs.readFileSync('works/1407-4/viewer.json')));
   assert.equal(fat.look, 'work');
+  assert.equal(fat.title, 'FAT');
+  assert.throws(() => resolveConfig({ title: 123 }));
   assert.deepEqual(Object.keys(fat.looks), ['saved', 'studio', 'work']);
   assert.equal(fat.presets.work['key-intensity'], '0.7');
   for (const id of ['1407-4', '2210-2', '1401-1']) {

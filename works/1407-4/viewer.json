@@ -27,5 +27,6 @@
       "light-azimuth": "35",
       "light-elevation": "75"
     }
-  }
+  },
+  "title": "FAT"
 }
