@@ -11,6 +11,9 @@ const toggleBtn = document.getElementById('toggle');
 
 status.textContent = 'Loading…';
 const configuration = await loadConfig(new URLSearchParams(location.search).get('config'));
+const workTitle = document.getElementById('work-title');
+workTitle.textContent = configuration.title;
+workTitle.hidden = !configuration.title;
 const viewer = new Viewer(container, configuration);
 let paused = false;
 const autoRotateButton = document.getElementById('auto-rotate');
