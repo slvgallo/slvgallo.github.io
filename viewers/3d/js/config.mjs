@@ -31,6 +31,8 @@ function settings(value = {}) {
 export function resolveConfig(raw = {}) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('Invalid viewer config');
   if (raw.version !== undefined && raw.version !== 1) throw Error('Unsupported viewer config version');
+  const title = raw.title ?? '';
+  if (typeof title !== 'string') throw Error('Invalid viewer title');
   const common = settings(raw.settings);
   const presets = {}, looks = {};
   for (const [id, preset] of Object.entries(lookPresets)) {
@@ -54,7 +56,7 @@ export function resolveConfig(raw = {}) {
   if (!Number.isFinite(rotationSpeed) || rotationSpeed < 0 || rotationSpeed > 10) throw Error('Invalid rotationSpeed');
   const doubleSided = raw.doubleSided ?? false;
   if (typeof doubleSided !== 'boolean') throw Error('Invalid doubleSided');
-  return { look, presets, looks, camera, rotationSpeed, doubleSided };
+  return { title, look, presets, looks, camera, rotationSpeed, doubleSided };
 }
 export async function loadConfig(url) {
   if (!url) return resolveConfig();

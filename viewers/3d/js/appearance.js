@@ -28,7 +28,7 @@ export class ModelAppearance {
       if (mode === 'normals') {
         material = new THREE.MeshNormalMaterial({ ...options, flatShading });
       } else {
-        options.color = overrideColor ? color : '#b8bec8';
+        options.color = mode === 'wireframe' ? '#626a75' : (overrideColor ? color : '#b8bec8');
         if (mode === 'wireframe') {
           material = new THREE.MeshBasicMaterial({ ...options, wireframe: true });
         } else {
