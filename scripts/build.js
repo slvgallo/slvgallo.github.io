@@ -121,7 +121,10 @@ class SiteBuilder {
       : '';
 
     const hasBilingualDescription = Boolean(work.desc_en && work.desc);
-    const descriptionContent = hasBilingualDescription
+    // DESCRIPTION fills these language containers after its corpus loads.
+    const descriptionContent = work.presentation === 'self-editing-description'
+      ? '<div class="project-desc-lang lang-en"></div><div class="project-desc-lang lang-ja"></div>'
+      : hasBilingualDescription
       ? `<div class="project-desc-lang lang-en">${formatDescription(work.desc_en)}${sourceMarkup('Source')}</div><div class="project-desc-lang lang-ja">${formatDescription(work.desc)}${sourceMarkup('出典')}</div>`
       : `${formatDescription(work.desc)}${sourceMarkup('出典')}`;
     const languageButtons = hasBilingualDescription
