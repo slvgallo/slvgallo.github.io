@@ -88,9 +88,9 @@
         : null;
     }
 
-    function sourcesManifestUrl() {
+    function sourcesManifestUrl(language = currentLanguage) {
       return new URL(
-        `./data/${currentLanguage}/manifest.json`,
+        `./data/${language}/manifest.json`,
         import.meta.url
       );
     }
@@ -114,6 +114,8 @@
     let lastTitleDraftPhrase = null;
     let activeEdit = null;
     let runtimeController = new AbortController();
+    let descriptionReady = Promise.resolve();
+    let preparedLanguageContent = null;
     const scheduledTimers = new Set();
 
     // Shared utilities
@@ -210,14 +212,14 @@
       }
     }
 
-    function splitSentences(paragraph) {
-      if (sentenceSegmenter) {
-        return [...sentenceSegmenter.segment(paragraph)]
+    function splitSentences(paragraph, language = currentLanguage, segmenter = sentenceSegmenter) {
+      if (segmenter) {
+        return [...segmenter.segment(paragraph)]
           .map(item => item.segment.trim())
           .filter(Boolean);
       }
 
-      const fallbackPattern = isJapanese
+      const fallbackPattern = language === "ja"
         ? /[^。！？]+[。！？]?/gu
         : /[^.!?]+[.!?]?/gu;
       return paragraph.match(fallbackPattern)
@@ -285,14 +287,14 @@
     }
 
     // Content loading and normalization
-    function validateManifest(manifest) {
+    function validateManifest(manifest, language = currentLanguage) {
       if (!manifest || typeof manifest !== "object") {
         throw new Error("Sources manifest must be an object.");
       }
       if (!Number.isInteger(manifest.version) || manifest.version < 1) {
         throw new Error("Sources manifest version is invalid.");
       }
-      if (manifest.language !== currentLanguage) {
+      if (manifest.language !== language) {
         throw new Error("Sources manifest language does not match the page.");
       }
       if (
@@ -385,10 +387,10 @@
       return content;
     }
 
-    async function loadContent(signal) {
-      const manifestUrl = sourcesManifestUrl();
+    async function loadContent(signal, language = currentLanguage) {
+      const manifestUrl = sourcesManifestUrl(language);
       const manifest = await fetchJson(manifestUrl, "Sources manifest", signal);
-      validateManifest(manifest);
+      validateManifest(manifest, language);
       const sourceUrls = manifest.sources.map(source =>
         new URL(source, manifestUrl)
       );
@@ -419,10 +421,87 @@
       return contents;
     }
 
-    function composeInitialParagraphs(entriesByCategory) {
+    function selectInitialEntries(contents) {
+      const entriesByCategory = Object.fromEntries(
+        CATEGORY_ORDER.map(category => [category, []])
+      );
+
+      for (const content of contents) {
+        for (const category of CATEGORY_ORDER) {
+          for (const entry of content.categories[category]) {
+            entriesByCategory[category].push({
+              id: entry.id,
+              text: entry.text.trim(),
+              sourceId: content.source.id,
+              category
+            });
+          }
+        }
+      }
+
+      return Object.fromEntries(
+        CATEGORY_ORDER.map(category => [
+          category,
+          choose(entriesByCategory[category])
+        ])
+      );
+    }
+
+    function renderLanguagePreview(language, initialEntriesByCategory) {
+      const target = descriptionRoot.querySelector(
+        `.project-desc-lang.lang-${language}`
+      );
+      if (!target) throw new Error("DESCRIPTION language container is missing.");
+
+      const segmenter = "Segmenter" in Intl
+        ? new Intl.Segmenter(language, { granularity: "sentence" })
+        : null;
+      const fragment = document.createDocumentFragment();
+
+      for (const category of CATEGORY_ORDER) {
+        const paragraph = document.createElement("p");
+        paragraph.className = "paragraph";
+        paragraph.dataset.category = category;
+
+        for (const text of splitSentences(
+          initialEntriesByCategory[category].text,
+          language,
+          segmenter
+        )) {
+          const sentence = document.createElement("span");
+          sentence.className = "sentence";
+          sentence.textContent = text;
+          paragraph.append(sentence);
+        }
+
+        fragment.append(paragraph);
+      }
+
+      target.replaceChildren(fragment);
+    }
+
+    async function prepareLanguageTransition(language) {
+      if (!integratedMode || !["en", "ja"].includes(language) || language === currentLanguage) return;
+
+      await descriptionReady;
+      cancelCurrentRun();
+      const signal = runtimeController.signal;
+      const contents = await loadContent(signal, language);
+      if (signal.aborted) return;
+
+      const initialEntriesByCategory = selectInitialEntries(contents);
+      renderLanguagePreview(language, initialEntriesByCategory);
+      preparedLanguageContent = {
+        language,
+        contents,
+        initialEntriesByCategory
+      };
+    }
+
+    function composeInitialParagraphs(entriesByCategory, initialEntriesByCategory = null) {
       sentenceSequence = 0;
       return CATEGORY_ORDER.map(category => {
-        const entry = choose(entriesByCategory[category]);
+        const entry = initialEntriesByCategory?.[category] ?? choose(entriesByCategory[category]);
         const sentenceTexts = splitSentences(entry.text);
         if (!sentenceTexts.length) {
           throw new Error(`Sentence segmentation failed: ${category}`);
@@ -436,7 +515,7 @@
       });
     }
 
-    function initializeContent(contents) {
+    function initializeContent(contents, initialEntriesByCategory = null) {
       const sourceIds = new Set();
       const entryIds = new Set();
       const nextTitlePool = [];
@@ -504,7 +583,7 @@
       }
       phrasePool = buildPhrasePool(allEntries);
 
-      paragraphs = composeInitialParagraphs(entriesByCategory);
+      paragraphs = composeInitialParagraphs(entriesByCategory, initialEntriesByCategory);
       staticCorpus = allEntries
         .map(entry => entry.text)
         .join(isJapanese ? "" : " ");
@@ -1592,11 +1671,11 @@
       activeEdit = null;
     }
 
-    async function start(signal = runtimeController.signal) {
+    async function start(signal = runtimeController.signal, prepared = null) {
       try {
-        const contents = await loadContent(signal);
+        const contents = prepared?.contents ?? await loadContent(signal);
         if (signal.aborted) return;
-        initializeContent(contents);
+        initializeContent(contents, prepared?.initialEntriesByCategory);
         if (
           paragraphs.length !== CATEGORY_ORDER.length ||
           paragraphs.some(paragraph => !paragraph.sentences.length)
@@ -1637,14 +1716,22 @@
       resetRuntimeState();
       titleElement.style.removeProperty("min-height");
       description.style.removeProperty("min-height");
+      const prepared = preparedLanguageContent?.language === currentLanguage
+        ? preparedLanguageContent
+        : null;
+      preparedLanguageContent = null;
       setCurrentTitleEntry(currentTitleEntry);
-      await start(runtimeController.signal);
+      descriptionReady = start(runtimeController.signal, prepared);
+      await descriptionReady;
     }
 
     if (integratedMode) {
+      document.addEventListener("site:beforelanguagechange", event => {
+        event.detail.promise = prepareLanguageTransition(event.detail.language);
+      });
       document.addEventListener("site:languagechange", event => {
         void switchDescriptionLanguage(event.detail?.language);
       });
     }
 
-    void start();
+    descriptionReady = start();

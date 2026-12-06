@@ -15,19 +15,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   initFavicon();
   initFilterFocus();
 
-  // 言語切り替えUIがあるページで初期化
-  if (document.querySelector('.lang-buttons')) {
-    const { initLangToggle } = await import('./lang-toggle.js');
-    initLangToggle();
-  }
+  const isDescriptionPage = currentPage === '2608-1.html';
+  const descriptionLanguageButtons = isDescriptionPage
+    ? [...document.querySelectorAll('.lang-buttons button')]
+    : [];
+  descriptionLanguageButtons.forEach(button => { button.disabled = true; });
 
-  // DESCRIPTION turns the generated work title and description into the artwork.
-  if (currentPage === '2608-1.html') {
-    try {
-      await import('../works/2608-1/description.js');
-    } catch (error) {
-      console.error('Failed to initialize DESCRIPTION:', error);
+  try {
+    // 言語切り替えUIがあるページで初期化
+    if (document.querySelector('.lang-buttons')) {
+      const { initLangToggle } = await import('./lang-toggle.js');
+      initLangToggle();
     }
+
+    if (isDescriptionPage) {
+      try {
+        // DESCRIPTION turns the generated work title and description into the artwork.
+        await import('../works/2608-1/description.js');
+      } catch (error) {
+        console.error('Failed to initialize DESCRIPTION:', error);
+      }
+    }
+  } finally {
+    descriptionLanguageButtons.forEach(button => { button.disabled = false; });
   }
 
   const isIndexPage = currentPage === 'index.html' || currentPage === '';
