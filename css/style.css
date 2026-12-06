@@ -776,6 +776,15 @@ a img {
   font-size: clamp(0.65rem, 0.8vw, 0.8rem);
   line-height: 1.25;
   text-align: right;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+.index-post--soundcloud .post-content-anchor:hover .post-title,
+.index-post--soundcloud .post-content-anchor:focus-visible .post-title {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* アクセシビリティ用 */
