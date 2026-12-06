@@ -10,6 +10,7 @@ const clipSelect = document.getElementById('clip');
 const toggleBtn = document.getElementById('toggle');
 
 status.textContent = 'Loading…';
+status.classList.add('is-loading');
 const configuration = await loadConfig(new URLSearchParams(location.search).get('config'));
 const workTitle = document.getElementById('work-title');
 workTitle.textContent = configuration.title;
@@ -32,11 +33,6 @@ function setPanel(panel, button, open) {
 settingsButton.addEventListener('click', () => {
   const open = settingsPanel.hidden;
   setPanel(settingsPanel, settingsButton, open);
-  if (open) document.getElementById('close-settings').focus();
-});
-document.getElementById('close-settings').addEventListener('click', () => {
-  setPanel(settingsPanel, settingsButton, false);
-  settingsButton.focus();
 });
 container.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -211,14 +207,17 @@ setupIdleUI(container);
 
 async function run(task) {
   status.textContent = 'Loading…';
+  status.classList.add('is-loading');
   if (embedded) parent.postMessage({ type: 'viewer-loading' }, location.origin);
   try {
     await task();
     status.textContent = '';
+    status.classList.remove('is-loading');
     if (embedded) parent.postMessage({ type: 'viewer-ready' }, location.origin);
   } catch (err) {
     console.error(err);
     status.textContent = 'Could not load the 3D model.';
+    status.classList.remove('is-loading');
     if (embedded) parent.postMessage({ type: 'viewer-error' }, location.origin);
   }
 }
