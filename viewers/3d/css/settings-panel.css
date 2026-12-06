@@ -64,18 +64,6 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-#settings-panel #close-settings {
-  all: unset;
-  display: inline-block;
-  width: 16px;                 /* +/– と同じ幅の箱 */
-  text-align: center;
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1;
-}
-#settings-panel #close-settings:hover { color: var(--fg); }
-
 /* ---------- 上段: Look / Navigation / Background / 各トグル ---------- */
 #settings-panel .scene-settings {
   display: grid;
@@ -306,7 +294,6 @@
 #settings-panel .light-row { row-gap: 0; }
 #settings-panel .panel-heading > div { min-width: 0; }
 #settings-panel .work-title { color: var(--fg); font-size: 13px; line-height: 1.4; margin: 4px 12px 6px 0; overflow-wrap: anywhere; }
-#settings-panel #close-settings { flex: none; min-width: 24px; min-height: 24px; }
 #settings-panel .lighting form > label select { flex: 0 1 auto; }
 
 #settings-panel h2.work-title { text-transform: none; letter-spacing: 0; font-weight: 500; }
