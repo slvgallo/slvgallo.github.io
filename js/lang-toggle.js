@@ -27,7 +27,7 @@ function savePreferredLanguage(language) {
 }
 
 function createTransitionLoader() {
-  let componentPromise = null;
+  let modulePromise = null;
 
   return function loadTransitionComponent() {
     if (
@@ -37,16 +37,20 @@ function createTransitionLoader() {
       return Promise.resolve(null);
     }
 
-    if (!componentPromise) {
-      componentPromise = import('./language-transition.js')
-        .then(({ createLanguageTransition }) => createLanguageTransition())
+    if (!modulePromise) {
+      modulePromise = import('./language-transition.js')
         .catch(error => {
-          console.warn('Language transition disabled:', error);
-          return null;
+          modulePromise = null;
+          throw error;
         });
     }
 
-    return componentPromise;
+    return modulePromise.then(module =>
+      module ? module.createLanguageTransition() : null
+    ).catch(error => {
+      console.warn('Language transition disabled:', error);
+      return null;
+    });
   };
 }
 
@@ -139,6 +143,14 @@ export function initLangToggle() {
     setTransitioning(true);
 
     try {
+      if (window.matchMedia(LANGUAGE_TRANSITION.media).matches) {
+        const preparation = { language: lang, promise: Promise.resolve() };
+        document.dispatchEvent(new CustomEvent('site:beforelanguagechange', {
+          detail: preparation
+        }));
+        await preparation.promise;
+      }
+
       const transitionComponent = await loadTransitionComponent();
       if (transitionComponent) {
         await transitionComponent.run(
