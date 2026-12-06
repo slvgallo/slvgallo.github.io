@@ -1,4 +1,6 @@
 // Keep the model unobstructed after three seconds without input.
+const IDLE_DELAY_MS = 3000;
+const WHEEL_SETTLE_MS = 250;
 export function setupIdleUI(container) {
   const surfaces = [...container.querySelectorAll('.viewer-toolbar, .settings')];
   const pointers = new Set();
@@ -21,7 +23,7 @@ export function setupIdleUI(container) {
     wheeling = true;
     clearTimeout(wheelTimer);
     syncInteraction();
-    wheelTimer = setTimeout(() => { wheeling = false; syncInteraction(); wake(); }, 250);
+    wheelTimer = setTimeout(() => { wheeling = false; syncInteraction(); wake(); }, WHEEL_SETTLE_MS);
   }, { passive: true });
   const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
   document.addEventListener('keydown', e => {
@@ -37,7 +39,7 @@ export function setupIdleUI(container) {
     const focused = document.activeElement;
     const keyboardFocus = surfaces.some(surface => surface.contains(focused)) && focused?.matches(':focus-visible');
     if (pointers.size || keyboardFocus || container.querySelector('.settings:not([hidden])')) {
-      timer = setTimeout(hide, 3000);
+      timer = setTimeout(hide, IDLE_DELAY_MS);
       return;
     }
     container.classList.add('ui-idle');
@@ -47,7 +49,7 @@ export function setupIdleUI(container) {
     clearTimeout(timer);
     container.classList.remove('ui-idle');
     for (const surface of surfaces) surface.inert = false;
-    timer = setTimeout(hide, 3000);
+    timer = setTimeout(hide, IDLE_DELAY_MS);
   }
   for (const event of ['pointermove', 'pointerdown', 'wheel', 'input', 'change', 'focusin']) {
     container.addEventListener(event, wake, { capture: true, passive: true });
