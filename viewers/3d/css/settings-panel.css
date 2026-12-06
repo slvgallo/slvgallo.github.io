@@ -16,10 +16,10 @@
   --accent: #f0f0f2;
   color-scheme: dark;
 
-  /* 位置: 既存CSSに合わせて不要なら削除 */
+  /* Share the toolbar inset so their right edges stay aligned. */
   position: absolute;
   top: auto;
-  right: 12px;
+  right: var(--viewer-edge);
   bottom: 58px;
   left: auto;
   z-index: 10;
@@ -315,7 +315,7 @@
 }
 .toolbar-actions { gap: 6px; }
 @media (max-width: 600px) {
-  #settings-panel { right: 8px; bottom: 60px; max-height: calc(100% - 76px); }
+  #settings-panel { bottom: 60px; max-height: calc(100% - 76px); }
 }
 
 /* Hide the panel and action buttons while manipulating the model. */
