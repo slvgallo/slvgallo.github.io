@@ -48,15 +48,18 @@ export function resolveConfig(raw = {}) {
   if (!Object.hasOwn(presets, look)) throw Error('Invalid viewer look');
   const camera = { framingPadding: 1.12, ...raw.camera };
   if (!Number.isFinite(camera.framingPadding) || camera.framingPadding < 1 || camera.framingPadding > 3) throw Error('Invalid camera framingPadding');
-  for (const key of ['position', 'target', 'modelRotation']) {
+  for (const key of ['position', 'target', 'modelRotation', 'direction']) {
     if (camera[key] !== undefined && (!Array.isArray(camera[key]) || camera[key].length !== 3 || !camera[key].every(Number.isFinite))) throw Error(`Invalid camera ${key}`);
   }
+  if (camera.direction?.every(value => value === 0)) throw Error('Camera direction must be nonzero');
   if (camera.position && camera.target && camera.position.every((v, i) => v === camera.target[i])) throw Error('Camera position must differ from target');
   const rotationSpeed = raw.rotationSpeed ?? 0.5;
   if (!Number.isFinite(rotationSpeed) || rotationSpeed < 0 || rotationSpeed > 10) throw Error('Invalid rotationSpeed');
   const doubleSided = raw.doubleSided ?? false;
   if (typeof doubleSided !== 'boolean') throw Error('Invalid doubleSided');
-  return { title, look, presets, looks, camera, rotationSpeed, doubleSided };
+  const environment = raw.environment ?? 'default';
+  if (!['default', 'softbox'].includes(environment)) throw Error('Invalid viewer environment');
+  return { title, look, presets, looks, camera, rotationSpeed, doubleSided, environment };
 }
 export async function loadConfig(url) {
   if (!url) return resolveConfig();
