@@ -44,6 +44,11 @@
       {
         "type": "image",
         "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1795199117/SSQv3-2_pzphth.jpg"
+      },
+      {
+        "type": "viewer3d",
+        "src": "/works/2611-1/model.glb",
+        "config": "/works/2611-1/viewer.json"
       }
     ]
   },

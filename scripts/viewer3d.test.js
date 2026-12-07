@@ -4,7 +4,7 @@ const { SiteBuilder } = require('./build');
 const works = require('../data/works.json');
 test('3D viewers defer requests and replace all Sketchfab embeds', () => {
   const pilots = works.filter(work => work.media?.some(media => media.type === 'viewer3d'));
-  assert.deepEqual(pilots.map(work => work.id), ['2210-2', '1507-1', '1407-4', '1407-3', '1407-2', '1401-1']);
+  assert.deepEqual(pilots.map(work => work.id), ['2611-1', '2210-2', '1507-1', '1407-4', '1407-3', '1407-2', '1401-1']);
   assert.equal(works.filter(work => work.media?.some(media => media.type === 'sketchfab')).length, 0);
   const builder = new SiteBuilder();
   const html = builder.generateMediaHTML(pilots.find(work => work.id === '1407-4').media[1], false, 'FAT');
@@ -103,4 +103,13 @@ test('inline and expanded views exchange settings only through trusted frames', 
   assert.equal(c.preview.contentWindow.messages.length, 0);
   c.message(expanded, 'viewer-state', 'http://localhost', { state: changed });
   assert.equal(c.preview.contentWindow.messages[0].state, changed);
+});
+
+test('directional shadows use a tight high-resolution shadow camera', () => {
+  const source = fs.readFileSync(require.resolve('../viewers/3d/js/viewer.js'), 'utf8');
+  assert.match(source, /THREE\.VSMShadowMap/);
+  assert.match(source, /shadow\.mapSize\.set\(4096, 4096\)/);
+  assert.match(source, /left: -3, right: 3, top: 3, bottom: -3/);
+  assert.match(source, /shadow\.blurSamples = 12/);
+  assert.match(source, /mesh\.castShadow = true/);
 });
