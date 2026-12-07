@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "look": "work",
+  "environment": "softbox",
+  "settings": {
+    "auto-rotate": true,
+    "view-mode": "orbit"
+  },
+  "camera": {
+    "framingPadding": 1.12,
+    "direction": [0.56, 0.65, 1]
+  },
+  "work": {
+    "base": "studio",
+    "settings": {
+      "background": "#ffffff",
+      "geometry-mode": "original",
+      "override-color": false,
+      "contact-shadow": true,
+      "ambient-intensity": "0.45",
+      "key-intensity": "0.85",
+      "rim-intensity": "2.0",
+      "light-azimuth": "35",
+      "light-elevation": "50",
+      "light-anchor": "camera"
+    }
+  },
+  "rotationSpeed": 0.5,
+  "title": "STEP SEQUENCER Ver. 3.0"
+}
