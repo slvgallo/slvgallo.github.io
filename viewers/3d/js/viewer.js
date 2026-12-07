@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { ModelAppearance } from './appearance.js';
 
 /**
@@ -63,15 +64,34 @@ export class Viewer {
     canvas.width = 256;
     canvas.height = 128;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#707780';
-    ctx.fillRect(0, 0, 256, 128);
-    for (const [x, y, radius] of [[64, 38, 52], [190, 48, 35]]) {
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      glow.addColorStop(0, '#ffffff');
-      glow.addColorStop(0.35, '#e8ebf0');
-      glow.addColorStop(1, 'rgba(232,235,240,0)');
-      ctx.fillStyle = glow;
+    if (this.configuration.environment === 'softbox') {
+      // Broad, continuous bright and dark sides stay visible on metal bevels.
+      const image = ctx.createImageData(canvas.width, canvas.height);
+      for (let y = 0; y < canvas.height; y++) {
+        const latitude = Math.PI * (0.5 - (y + 0.5) / canvas.height);
+        const elevation = Math.sin(latitude);
+        for (let x = 0; x < canvas.width; x++) {
+          const longitude = Math.PI * 2 * (x + 0.5) / canvas.width;
+          const side = Math.cos(longitude - 1.2) * Math.cos(latitude);
+          // A darker sweep at grazing angles gives brushed metal a readable contour.
+          const level = 145 + 62 * elevation + 42 * side + 25 * side * side;
+          const offset = 4 * (y * canvas.width + x);
+          image.data[offset] = image.data[offset + 1] = image.data[offset + 2] = level;
+          image.data[offset + 3] = 255;
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+    } else {
+      ctx.fillStyle = '#707780';
       ctx.fillRect(0, 0, 256, 128);
+      for (const [x, y, radius] of [[64, 38, 52], [190, 48, 35]]) {
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        glow.addColorStop(0, '#ffffff');
+        glow.addColorStop(0.35, '#e8ebf0');
+        glow.addColorStop(1, 'rgba(232,235,240,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 256, 128);
+      }
     }
     const texture = new THREE.CanvasTexture(canvas);
     texture.mapping = THREE.EquirectangularReflectionMapping;
@@ -87,15 +107,16 @@ export class Viewer {
   }
 
   #setupContactShadow() {
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.VSMShadowMap;
     const shadow = this.lights.key.shadow;
-    shadow.mapSize.set(2048, 2048);
-    Object.assign(shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.1, far: 40 });
+    shadow.mapSize.set(4096, 4096);
+    Object.assign(shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.05, far: 12 });
     shadow.camera.updateProjectionMatrix();
-    // Small depth/normal offsets suppress self-shadow stripes on thin surfaces.
-    shadow.bias = -0.0001;
-    shadow.normalBias = 0.004;
-    shadow.radius = 1;
+    // VSM smears shadow-map texels smoothly and avoids vertical edge shimmer.
+    shadow.bias = -0.00015;
+    shadow.normalBias = 0.006;
+    shadow.radius = 3;
+    shadow.blurSamples = 12;
     this.contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(30, 30),
       new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false, shadowSide: THREE.BackSide }));
     this.contactShadow.rotation.x = -Math.PI / 2;
@@ -401,8 +422,8 @@ export class Viewer {
       object = new FBXLoader().parse(buffer, basePath);
       animations = object.animations;
     } else if (ext === 'glb' || ext === 'gltf') {
-      const gltf = await new Promise((resolve, reject) =>
-        new GLTFLoader().parse(buffer, basePath, resolve, reject));
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+      const gltf = await loader.parseAsync(buffer, basePath);
       object = gltf.scene;
       animations = gltf.animations;
     } else {
@@ -439,8 +460,17 @@ export class Viewer {
     this.model = object;
     object.traverse((mesh) => {
       if (!mesh.isMesh) return;
+      let ancestor = mesh;
+      let knobPart = false;
+      while (ancestor) {
+        if (/^Knob_/i.test(ancestor.name)) {
+          knobPart = true;
+          break;
+        }
+        ancestor = ancestor.parent;
+      }
       mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.receiveShadow = !knobPart;
       for (const material of [].concat(mesh.material)) {
         if (this.configuration.doubleSided) {
           material.side = THREE.DoubleSide;
@@ -478,8 +508,9 @@ export class Viewer {
       horizontalRadius / (Math.tan(halfFov) * this.camera.aspect)
     ) * (this.configuration.camera?.framingPadding ?? 1.12) + horizontalRadius;
     const distance = Math.min(framingDistance, this.controls.maxDistance);
-    this.camera.position.copy(this.controls.target).add(new THREE.Vector3(0, 0.05, 1).normalize().multiplyScalar(distance));
     const initialCamera = this.configuration.camera;
+    const direction = new THREE.Vector3(...(initialCamera?.direction ?? [0, 0.05, 1]));
+    this.camera.position.copy(this.controls.target).addScaledVector(direction.normalize(), distance);
     if (initialCamera?.target) this.controls.target.fromArray(initialCamera.target);
     if (initialCamera?.position) this.camera.position.fromArray(initialCamera.position);
     if (initialCamera?.modelRotation) this.modelPivot.rotation.set(...initialCamera.modelRotation);
