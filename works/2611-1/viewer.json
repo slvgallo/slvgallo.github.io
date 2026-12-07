@@ -17,9 +17,9 @@
       "geometry-mode": "original",
       "override-color": false,
       "contact-shadow": true,
-      "ambient-intensity": "0.45",
-      "key-intensity": "0.85",
-      "rim-intensity": "2.0",
+      "ambient-intensity": "0.5",
+      "key-intensity": "2.0",
+      "rim-intensity": "1.5",
       "light-azimuth": "35",
       "light-elevation": "50",
       "light-anchor": "camera"
