@@ -1,5 +1,26 @@
 [
   {
+    "id": "2612-1",
+    "title": "Downlight Shade",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713070/DownlightShade-1_s7ry5w.png",
+    "tags": ["object"],
+    "desc": "Model: Downlight Shade<br>Materials: Printer paper",
+    "media": [
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713070/DownlightShade-1_s7ry5w.png"
+      },
+      {
+        "type": "image",
+        "src": [
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-2_n2xvuj.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-3_j0svcj.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-4_qpxnwr.png"
+        ]
+      }
+    ]
+  },
+  {
     "id": "2611-2",
     "title": "Three Positions",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1795373948/3_ytkwsv.jpg",
