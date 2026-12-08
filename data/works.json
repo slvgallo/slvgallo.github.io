@@ -25,7 +25,8 @@
     "title": "Downlight Shade",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713070/DownlightShade-1_s7ry5w.png",
     "tags": ["object"],
-    "desc": "Model: Downlight Shade<br>Materials: Printer paper",
+    "desc": "<p>Model: Lampshade<br>Materials: Printer Paper</p><p>ダウンライトの下で寝るためのランプシェード</p>",
+    "desc_en": "<p>Model: Downlight Shade<br>Materials: Printer Paper</p><p>A lampshade for sleeping under a downlight.</p>",
     "media": [
       {
         "type": "image",
@@ -33,11 +34,15 @@
       },
       {
         "type": "image",
-        "src": [
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-2_n2xvuj.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-3_j0svcj.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-4_qpxnwr.png"
-        ]
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-2_n2xvuj.png"
+      },
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-3_j0svcj.png"
+      },
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-4_qpxnwr.png"
       }
     ]
   },
@@ -651,7 +656,7 @@
           "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelFrameFurniture-3_xxsjxx.png",
           "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelFrameFurniture-4_r8jr2t.png",
           "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelFrameFurniture-5_nwqtzx.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238236/SteelFrameFurniture-6_kza8cf.png"
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/f_png/v1769238236/SteelFrameFurniture-6_kza8cf.png"
         ]
       }
     ]
