@@ -16,7 +16,7 @@ function optimizeCloudinaryUrl(url) {
   if (!url || typeof url !== 'string') return url;
 
   if (url.includes('cloudinary.com') && url.includes('/upload/')) {
-    if (!url.includes('f_auto')) {
+    if (!/[/,]f_[a-z0-9]+(?=[,/])/.test(url)) {
       return url.replace('/upload/', '/upload/f_auto,q_auto/');
     }
   }
