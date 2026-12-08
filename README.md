@@ -2,12 +2,12 @@
 
 Personal website hosted on GitHub Pages: [slvgallo.github.io](https://slvgallo.github.io/).
 
-## Local 3D viewer pilot
+## Shared 3D viewer
 
-`FAT` (`works/1407-4.html`) uses the bundled `viewers/3d/` instead of Sketchfab.
-Source: `slvgallo/3d-viewer`, local snapshot `2698aacce2f99b54e99e3c0abde6815d4a149ae9`;
-model: `works/1407-4/model.glb`. Three.js and its MIT license are included. The original
-Desktop checkout is unchanged. All six former Sketchfab works use the shared viewer.
+The portfolio uses the bundled viewer in `viewers/3d/` for all interactive
+3D models, including FAT and STEP SEQUENCER Ver. 3.0. It originated in
+`slvgallo/3d-viewer`. The repository includes Three.js, the Meshopt decoder,
+and their licenses.
 
 Run `npm run dev`, then visit http://127.0.0.1:8080/works/1407-4.html.
 
@@ -25,22 +25,14 @@ Run `npm run dev`, then visit http://127.0.0.1:8080/works/1407-4.html.
   exposes Retry if a frame cannot initialize. Expanded views lock background
   scrolling and restore the previous page position on close.
 
-Manual QA: verify deferred model requests in Network; vertical swipes over the
-inline model on iOS/Android; rotate/pinch in the expanded view; close and check
-scroll position; keyboard focus/Escape; idle controls; model-load failure and
-reopening. Embedding and expansion were confirmed locally by the owner.
-The host controller is covered by automated tests for deferred loading, retry,
-message origin/source validation, settings synchronization, and scroll/focus restoration. Real-device
-touch behavior has not been verified by the agent (browser connection unavailable).
-
-To revert the pilot, restore FAT's media type to `sketchfab` and its source to
-`https://sketchfab.com/models/e343d751287f46e9baac23783ed7bf14/embed`.
+Automated tests cover deferred loading, retry, message validation, settings
+synchronization, and scroll and focus restoration.
 
 ### Saved render look
 
 Look offers **Standard**, **Soft studio**, and **Custom**.
 Standard enables geometry-derived shadows; Soft studio defaults to shadows off.
-Each work opens with its own Custom, preserving its approved appearance.
+Each work selects its initial look and can define its own Custom settings.
 Presets do not change the camera, navigation, or auto-rotation. Session edits
 are reset on reload. Shadows use model geometry and a filtered shadow map.
 For a static comparison use

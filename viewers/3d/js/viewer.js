@@ -5,6 +5,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { ModelAppearance } from './appearance.js';
 
+function isKnobPart(mesh, model) {
+  for (let node = mesh; node; node = node.parent) {
+    if (/^Knob_/i.test(node.name)) return true;
+    if (node === model) break;
+  }
+  return false;
+}
+
 /**
  * 3Dビューア本体。
  * - FBX / GLB / glTF を読み込める
@@ -65,17 +73,19 @@ export class Viewer {
     canvas.height = 128;
     const ctx = canvas.getContext('2d');
     if (this.configuration.environment === 'softbox') {
+      const { width, height } = canvas;
       // Broad, continuous bright and dark sides stay visible on metal bevels.
-      const image = ctx.createImageData(canvas.width, canvas.height);
-      for (let y = 0; y < canvas.height; y++) {
-        const latitude = Math.PI * (0.5 - (y + 0.5) / canvas.height);
+      const image = ctx.createImageData(width, height);
+      const horizontalLight = Array.from({ length: width }, (_, x) =>
+        Math.cos(Math.PI * 2 * (x + 0.5) / width - 1.2));
+      for (let y = 0; y < height; y++) {
+        const latitude = Math.PI * (0.5 - (y + 0.5) / height);
         const elevation = Math.sin(latitude);
-        for (let x = 0; x < canvas.width; x++) {
-          const longitude = Math.PI * 2 * (x + 0.5) / canvas.width;
-          const side = Math.cos(longitude - 1.2) * Math.cos(latitude);
-          // A darker sweep at grazing angles gives brushed metal a readable contour.
+        const horizontalWeight = Math.cos(latitude);
+        for (let x = 0; x < width; x++) {
+          const side = horizontalLight[x] * horizontalWeight;
           const level = 145 + 62 * elevation + 42 * side + 25 * side * side;
-          const offset = 4 * (y * canvas.width + x);
+          const offset = 4 * (y * width + x);
           image.data[offset] = image.data[offset + 1] = image.data[offset + 2] = level;
           image.data[offset + 3] = 255;
         }
@@ -83,14 +93,14 @@ export class Viewer {
       ctx.putImageData(image, 0, 0);
     } else {
       ctx.fillStyle = '#707780';
-      ctx.fillRect(0, 0, 256, 128);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       for (const [x, y, radius] of [[64, 38, 52], [190, 48, 35]]) {
         const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
         glow.addColorStop(0, '#ffffff');
         glow.addColorStop(0.35, '#e8ebf0');
         glow.addColorStop(1, 'rgba(232,235,240,0)');
         ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, 256, 128);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
     }
     const texture = new THREE.CanvasTexture(canvas);
@@ -115,7 +125,7 @@ export class Viewer {
     // VSM smears shadow-map texels smoothly and avoids vertical edge shimmer.
     shadow.bias = -0.00015;
     shadow.normalBias = 0.006;
-    shadow.radius = 3;
+    shadow.radius = 1;
     shadow.blurSamples = 12;
     this.contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(30, 30),
       new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false, shadowSide: THREE.BackSide }));
@@ -126,14 +136,12 @@ export class Viewer {
     this.contactShadow.receiveShadow = true;
     this.contactShadow.visible = false;
     this.modelPivot.add(this.contactShadow);
-
   }
 
   setRenderProfile(name) {
     const studio = name === 'studio';
     this.shadowStrength = 0.45;
     this.lights.ambient.groundColor.set(studio ? '#f3f0e9' : '#3a3d42');
-    this.lights.key.shadow.radius = 1;
     this.setAppearance({ roughness: studio ? 1 : 0.75, envMapIntensity: studio ? 0.3 : 1 });
   }
 
@@ -460,17 +468,9 @@ export class Viewer {
     this.model = object;
     object.traverse((mesh) => {
       if (!mesh.isMesh) return;
-      let ancestor = mesh;
-      let knobPart = false;
-      while (ancestor) {
-        if (/^Knob_/i.test(ancestor.name)) {
-          knobPart = true;
-          break;
-        }
-        ancestor = ancestor.parent;
-      }
       mesh.castShadow = true;
-      mesh.receiveShadow = !knobPart;
+      // Keep the knob highlights free of self-shadow artifacts.
+      mesh.receiveShadow = !isKnobPart(mesh, object);
       for (const material of [].concat(mesh.material)) {
         if (this.configuration.doubleSided) {
           material.side = THREE.DoubleSide;
