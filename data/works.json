@@ -588,8 +588,8 @@
   },
   {
     "id": "2209-1",
-    "title": "Steel Leg Furniture",
-    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelLegFurniture-1_lkgw7z.png",
+    "title": "Steel-Frame Furniture",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelFrameFurniture-1_lkgw7z.png",
     "tags": [
       "object"
     ],
@@ -597,19 +597,19 @@
     "media": [
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelLegFurniture-1_lkgw7z.png"
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelFrameFurniture-1_lkgw7z.png"
       },
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelLegFurniture-2_qxvdfo.png"
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelFrameFurniture-2_qxvdfo.png"
       },
       {
         "type": "image2column",
         "src": [
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelLegFurniture-3_xxsjxx.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelLegFurniture-4_r8jr2t.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelLegFurniture-5_nwqtzx.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238236/SteelLegFurniture-6_kza8cf.png"
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelFrameFurniture-3_xxsjxx.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelFrameFurniture-4_r8jr2t.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelFrameFurniture-5_nwqtzx.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238236/SteelFrameFurniture-6_kza8cf.png"
         ]
       }
     ]
