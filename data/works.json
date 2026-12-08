@@ -1,5 +1,26 @@
 [
   {
+    "id": "2612-2",
+    "title": "Aluminum Hanger",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796720778/AluminumHanger-1_kfzmnl.png",
+    "tags": ["object"],
+    "desc": "<p>Model: Hanger<br>Materials: Aluminum, Stainless Steel Cable</p><p>螺旋階段に吊るすハンガー</p>",
+    "desc_en": "<p>Model: Hanger<br>Materials: Aluminum, Stainless Steel Cable</p><p>A hanger designed to be suspended from a spiral staircase.</p>",
+    "media": [
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796720778/AluminumHanger-1_kfzmnl.png"
+      },
+      {
+        "type": "image2column",
+        "src": [
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796720859/AluminumHanger-2_spaihm.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796745309/AluminumHanger-3_uz2gca.png"
+        ]
+      }
+    ]
+  },
+  {
     "id": "2612-1",
     "title": "Downlight Shade",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713070/DownlightShade-1_s7ry5w.png",
