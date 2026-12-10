@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f2f2">
+  <meta name="description" content="Thirty cycles, one absolute timeline. An autonomous audiovisual work and temporal geometry prototype.">
+  <title>POLYRHYTHMETER-30RINGS — Prototype 03</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="30rings/style.css">
+</head>
+<body>
+  <main id="app">
+    <canvas id="canvas" tabindex="0" aria-label="Thirty concentric musical cycles. Drag to pan and scroll or pinch to zoom."></canvas>
+    <header class="typography">
+      <h1>POLYRHYTHMETER-30RINGS</h1>
+      <p>PROTOTYPE 03 <span id="mode-label">LIVE · ABSOLUTE TIME</span></p>
+    </header>
+    <nav id="public-controls" aria-label="Observation and playback">
+      <label class="public-field">VIEW<select id="view-preset" aria-label="VIEW"></select></label>
+      <button id="listen" type="button" aria-pressed="false">LISTEN</button>
+      <label class="public-field volume-field">VOLUME<input id="public-volume" aria-label="VOLUME" type="range" min="0" max="1" step=".01" value=".7"></label>
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <label class="public-field zoom-field">ZOOM<input id="zoom" aria-label="ZOOM" type="range" min=".25" max="8" step=".01" value="1"><output id="zoom-value">100%</output></label>
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button id="reset-view" type="button">RESET VIEW</button>
+      <button id="fullscreen" type="button">FULLSCREEN</button>
+      <button id="panel-toggle" type="button" aria-expanded="false" aria-controls="panel">DEBUG</button>
+    </nav>
+    <p id="gesture-guide">Scroll / pinch to zoom · Drag to pan</p>
+    <section id="countdown" class="typography" aria-label="Start countdown"><span>STARTS IN</span><strong id="countdown-value"></strong></section>
+    <footer class="typography">
+      <dl>
+        <div><dt>START DATE</dt><dd>2027-01-01 00:00:00 JST</dd></div>
+        <div><dt>ELAPSED TIME</dt><dd id="elapsed-time">—</dd></div>
+        <div><dt>ELAPSED BEATS</dt><dd id="elapsed-beats">—</dd></div>
+        <div><dt>REMAINING TIME · CYCLE</dt><dd id="remaining">—</dd></div>
+        <div><dt>COMMON CYCLE</dt><dd>72,201,776,446,800 BEATS</dd></div>
+        <div><dt>COMMON CYCLE PROGRESS</dt><dd id="progress">0.0000000000000000%</dd></div>
+      </dl>
+      <p>30 RINGS <span>BEATS 2–31</span> 120 BPM <span>≈ 1.144 MILLION YEARS / CYCLE</span></p>
+    </footer>
+    <aside id="panel" hidden aria-label="Prototype debug panel">
+      <h2>DEVELOPMENT CONTROLS</h2>
+      <p>Visual settings apply immediately. LIVE composition is fixed; audio experiments belong to TEST.</p>
+      <section><h3>VIEW</h3>
+        <label class="control">VIEW PRESET<select id="debug-preset" aria-label="VIEW PRESET"></select></label>
+        <p id="active-preset" role="status">ACTIVE PRESET · STRUCTURE</p>
+        <button id="reset-preset" type="button">RESET PRESET</button>
+        <div class="actions"><button id="export-view" type="button">EXPORT VIEW SETTINGS</button><label class="file-button">IMPORT VIEW SETTINGS<input id="import-view" type="file" accept="application/json,.json"></label></div>
+      </section>
+      <section><h3>TIME</h3>
+        <label class="control">MODE<select id="time-mode"><option value="live">LIVE</option><option value="test">TEST</option></select></label>
+        <label class="control">TEST TIME · seconds<input id="test-time" type="number" min="0" max="36100888223400" value="120" step="any"></label>
+        <label class="control">TIME SPEED<input id="time-speed" type="number" min="0" max="8" step="any" value="1"></label>
+        <label class="control">TEST TIME PRESET<select id="time-preset"></select></label>
+        <button id="apply-time" type="button">APPLY TEST TIME</button>
+        <p id="time-readout"></p>
+      </section>
+      <div id="visual-controls"></div>
+      <section><h3>COMPOSITION LAB</h3>
+        <fieldset id="composition-lab" disabled>
+          <legend>TEST ONLY</legend>
+          <label class="control">COMPOSITION PRESET<select id="composition-preset"></select></label>
+          <p id="composition-active"></p>
+          <div class="actions">
+            <button id="composition-reset" type="button">RESET COMPOSITION</button>
+            <button id="start-audition" type="button">LISTEN FROM START</button>
+            <button id="save-a" type="button">SAVE A</button><button id="recall-a" type="button" disabled>PLAY A</button>
+            <button id="save-b" type="button">SAVE B</button><button id="recall-b" type="button" disabled>PLAY B</button>
+          </div>
+          <div id="composition-controls"></div>
+          <p id="frequency-warning" role="status"></p><p id="audio-meter"></p>
+          <details><summary>PITCH TABLE</summary><div id="pitch-table" class="pitch-table"></div></details>
+          <div class="actions">
+            <button id="export-composition" type="button">EXPORT COMPOSITION</button>
+            <label class="file-button">IMPORT COMPOSITION<input id="import-composition" type="file" accept="application/json,.json"></label>
+            <button id="export-pitch" type="button">EXPORT PITCH TABLE</button>
+            <button id="export-score-json" type="button">SCORE DRAFT JSON</button>
+            <button id="export-score-text" type="button">SCORE DRAFT TXT</button>
+          </div>
+          <p id="composition-message" role="status"></p>
+        </fieldset>
+      </section>
+      <section><h3>AUDIO</h3>
+        <label class="control">MASTER VOLUME<input id="volume" type="range" min="0" max="1" step=".01" value=".7"></label>
+        <p id="audio-state" role="status">Sound is off. The timeline continues.</p>
+        <fieldset id="sound-controls" disabled><legend>LEGACY COMPOSITION</legend><div id="global-sound"></div>
+          <label class="control">HITS · all rings<input id="all-hits" type="number" min="0" max="32" value="1" step="1"></label>
+          <details><summary>30 individual voices</summary><p>AUTO uses the original ascending voicing. Frequencies above 14,080 Hz are lowered by octaves. The sound remains independent of the selected VIEW.</p><div id="ring-controls"></div></details>
+        </fieldset>
+      </section>
+      <section><h3>SETTINGS</h3><div class="actions"><button id="export" type="button">EXPORT ALL SETTINGS</button><label class="file-button">IMPORT ALL SETTINGS<input id="import" type="file" accept="application/json,.json"></label></div>
+        <p id="message" role="status">Import never switches LIVE to TEST or enables sound.</p>
+      </section>
+      <p id="performance"></p>
+    </aside>
+    <p id="notice" role="status"></p>
+  </main>
+  <script type="module" src="30rings/app.mjs"></script>
+</body>
+</html>
