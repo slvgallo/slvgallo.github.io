@@ -1,0 +1,241 @@
+{
+  "work": "POLYRHYTHMETER-30RINGS",
+  "version": 1,
+  "visual": {
+    "background": true,
+    "backgroundOpacity": 1,
+    "orbit": true,
+    "ringCount": 30,
+    "ringOpacity": 0.3,
+    "ringWidth": 0.74,
+    "points": true,
+    "pointOpacity": 1,
+    "pointSize": 3.4,
+    "glow": true,
+    "glowIntensity": 2,
+    "geometry": true,
+    "mode": "network",
+    "color": "#0a54ff",
+    "geometryOpacity": 0.33,
+    "lineWidth": 0.1,
+    "networkRange": 8,
+    "trace": true,
+    "traceDuration": 1.22,
+    "traceSamples": 200,
+    "traceOpacity": 0.13,
+    "traceDecay": 1.5,
+    "radial": false,
+    "radialOpacity": 1,
+    "radialWidth": 3,
+    "radialDecay": 3,
+    "radialShape": "curve",
+    "resonance": false,
+    "resonanceIntensity": 2,
+    "resonanceRadius": 3,
+    "resonanceBlur": 1,
+    "resonanceDecay": 0.33,
+    "colorMixing": false,
+    "geometryInfluence": 1,
+    "typography": true,
+    "typographyOpacity": 1
+  },
+  "testSound": {
+    "root": 9,
+    "pitchSet": "majorPentatonic",
+    "cutoff": 4000,
+    "resonance": 0.6,
+    "decay": 0.16,
+    "reverb": 0.2,
+    "delay": 0,
+    "feedback": 0.25,
+    "division": "eighth",
+    "spread": 0,
+    "rings": [
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      }
+    ]
+  },
+  "testTime": {
+    "seconds": 2027.491199999988,
+    "speed": 1
+  },
+  "volume": 1
+}

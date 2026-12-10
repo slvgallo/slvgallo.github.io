@@ -1,0 +1,259 @@
+{
+  "work": "POLYRHYTHMETER-30RINGS",
+  "version": 2,
+  "kind": "development",
+  "visual": {
+    "background": true,
+    "backgroundColor": "#f2f2f2",
+    "backgroundOpacity": 1,
+    "foreground": "#222222",
+    "colorMode": "ringIndex",
+    "radiusMode": "offset",
+    "orbit": true,
+    "ringCount": 30,
+    "ringOpacity": 0.3,
+    "ringWidth": 0.74,
+    "beatMarkers": true,
+    "beatOpacity": 0.3,
+    "beatSize": 3,
+    "hitMarkers": true,
+    "hitOpacity": 0.6,
+    "hitSize": 1.25,
+    "points": true,
+    "pointOpacity": 1,
+    "pointSize": 3.4,
+    "geometry": true,
+    "mode": "network",
+    "geometryColorMode": "custom",
+    "geometryColor": "#0a54ff",
+    "geometryOpacity": 0.33,
+    "lineWidth": 0.1,
+    "networkRange": 8,
+    "trace": true,
+    "traceLength": 2.44,
+    "traceInterval": 0.012199999999999999,
+    "traceOpacity": 0.13,
+    "traceDecay": 1.5,
+    "glow": true,
+    "glowIntensity": 2,
+    "glowDecay": 1.1,
+    "radial": false,
+    "radialOpacity": 1,
+    "radialWidth": 3,
+    "radialDecay": 6,
+    "radialShape": "curve",
+    "resonance": false,
+    "resonanceIntensity": 2,
+    "resonanceRadius": 3,
+    "resonanceBlur": 1,
+    "resonanceDecay": 0.66,
+    "colorMixing": false,
+    "geometryInfluence": 1,
+    "typography": true,
+    "typographyOpacity": 1
+  },
+  "camera": {
+    "zoom": 1,
+    "x": 0,
+    "y": 0
+  },
+  "testSound": {
+    "root": 9,
+    "pitchSet": "majorPentatonic",
+    "cutoff": 4000,
+    "resonance": 0.6,
+    "decay": 0.16,
+    "reverb": 0.2,
+    "delay": 0,
+    "feedback": 0.25,
+    "division": "eighth",
+    "spread": 0,
+    "rings": [
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "square",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sawtooth",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "sine",
+        "midi": -1,
+        "level": 1
+      },
+      {
+        "hits": 1,
+        "wave": "triangle",
+        "midi": -1,
+        "level": 1
+      }
+    ]
+  },
+  "testTime": {
+    "seconds": 2027.491199999988,
+    "speed": 1
+  },
+  "volume": 1
+}
