@@ -1,0 +1,87 @@
+<section lang="en">
+<p>Audiovisual Composition</p>
+<p>31 RINGS · 120 BPM · 4-OCTAVE SPAN</p>
+<p>COMMON CYCLE 144,403,552,893,600 BEATS</p>
+<p>DURATION 72,201,776,446,800 SECONDS</p>
+<p>START 2027-01-01 00:00:00 UTC</p>
+
+</section>
+<h2>STATEMENT</h2>
+<div>
+  <div class="project-desc-lang lang-en" lang="en">
+    <p>COMMON CYCLE is a work in which visual and auditory expressions are derived from a single mathematical structure.</p>
+    <p>Points move along thirty-one concentric circles at the same tangential speed, each with a different rotational period. The innermost period is one second and the outermost is sixteen seconds. The radius of each circle is proportional to its period.</p>
+    <p>The carrier frequency of each sound is obtained by shifting the rotational frequency of its circle upward by eleven octaves. The sound duration is one quarter of the rotational period. All sounds are temporal scalings of the same waveform, each containing 512 carrier oscillations.</p>
+    <p>The positions of the points and the amplitudes of the sounds are defined by mathematical functions of time. The progression of the work is independent of the observer&#x27;s actions or time of arrival.</p>
+    <p>At 00:00:00 UTC on January 1, 2027, all points begin moving simultaneously from their initial positions.<br>It takes 72,201,776,446,800 seconds, approximately 2.29 million years, for all points to return simultaneously to their initial positions.<br>During the final 0.75 seconds, all sounds cease and only the movement of the points continues.</p>
+    <p>The composition is performed once, without repetition.</p>
+  </div>
+  <div class="project-desc-lang lang-ja" lang="ja">
+    <p>COMMON CYCLEは、同一の数学的構造から視覚と聴覚の表現を導出する作品である。</p>
+    <p>31の同心円上を、それぞれ異なる周期を持つ点が等しい円周速度で移動する。最内周の周期は1秒、最外周の周期は16秒であり、各円の半径は周期に比例する。</p>
+    <p>各円の回転周波数を11オクターブ上昇させたものを音の搬送周波数とし、回転周期の4分の1を発音時間とする。すべての発音は、同一の波形を時間方向に伸縮したものであり、512回の搬送波の振動を含む。</p>
+    <p>点の位置と音の振幅は、時間を独立変数とする数学的関数によって定義される。作品の進行は鑑賞者の操作や鑑賞開始時刻に依存しない。</p>
+    <p>2027年1月1日、協定世界時（UTC）午前0時、すべての点が初期位置から同時に移動を開始する。<br>すべての点が再び同時に初期位置へ戻るまでに、72,201,776,446,800秒（約229万年）を要する。<br>最後の0.75秒間はすべての音が消失し、点の移動のみが継続する。</p>
+    <p>作品は一度だけ演奏され、反復しない。</p>
+  </div>
+</div>
+
+<h2>SCORE</h2>
+<div lang="en">
+<h3>01 PARAMETERS</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>k</mi><mo>=</mo><mn>4</mn><mo>,</mo><mspace width="0.8em"/><mi>n</mi><mo>=</mo><mn>11</mn><mo>,</mo><mspace width="0.8em"/><mi>m</mi><mo>=</mo><mn>2</mn></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mspace width=".2em"/><mi mathvariant="normal">s</mi></math>
+
+<h3>02 STRUCTURE</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable class="math-align-equals"><mtr><mtd><mi>M</mi></mtd><mtd><mo>=</mo><msup><mn>2</mn><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mi>N</mi></mtd><mtd><mo>=</mo><msup><mn>2</mn><mrow><mi>n</mi></mrow></msup></mtd></mtr><mtr><mtd><mi>q</mi></mtd><mtd><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mi>m</mi></mrow></msup></mtd></mtr></mtable></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>b</mi><mo>∈</mo><mo>{</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>M</mi><mo>+</mo><mn>1</mn><mo>}</mo></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>T</mi><mi>b</mi></msub><mo>=</mo><mi>b</mi><mi>τ</mi><mo>,</mo><mspace width="0.8em"/><msub><mi>r</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mi>b</mi></mrow><mrow><mi>M</mi><mo>+</mo><mn>1</mn></mrow></mfrac></math>
+
+<h3>03 TIME</h3><p>2027-01-01T00:00:00Z<br><i>t</i>: elapsed SI seconds from the time origin.</p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><mi>τ</mi><mi mathvariant="normal">lcm</mi><mo>&#x2061;</mo><mo stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>M</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math>
+
+<h3>04 PHASE</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>p</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo stretchy="true" rspace="0">{</mo><mtable class="math-cases"><mtr><mtd><mfrac><mrow><mi>t</mi><mo>mod</mo><msub><mi>T</mi><mi>b</mi></msub></mrow><mrow><msub><mi>T</mi><mi>b</mi></msub></mrow></mfrac><mo>,</mo></mtd><mtd><mn>0</mn><mo>≤</mo><mi>t</mi><mo>&lt;</mo><msub><mi>T</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><mn>0</mn><mo>,</mo></mtd><mtd><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>θ</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>π</mi><msub><mi>p</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>
+
+<h3>05 VISUAL</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>𝑽</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>r</mi><mi>b</mi></msub><mrow><mo stretchy="true">(</mo><mtable class="math-vector"><mtr><mtd><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><mo>−</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mtd></mtr></mtable><mo stretchy="true">)</mo></mrow></math><p>Concentric circles of radius <math><msub><mi>r</mi><mi>b</mi></msub></math>, each with a point at <math><msub><mi>𝑽</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>.<br>Positive x rightward, positive y downward.</p>
+
+<h3>06 AUDIO</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>E</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo stretchy="true" rspace="0">{</mo><mtable class="math-cases"><mtr><mtd><msup><mi mathvariant="normal">sin</mi><mn>2</mn></msup><mo>&#x2061;</mo><mo stretchy="false">(</mo><mi>π</mi><mi>x</mi><mo stretchy="false">)</mo><mo>,</mo></mtd><mtd><mn>0</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn><mo>,</mo></mtd><mtd><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>S</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo>&#x2061;</mo><mrow><mo stretchy="true">(</mo><mfrac><mrow><msub><mi>p</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi></mrow></mfrac><mo stretchy="true">)</mo></mrow><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mo stretchy="false">(</mo><mi>N</mi><msub><mi>θ</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>S</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>M</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>2</mn></mrow><mrow><mi>M</mi><mo>+</mo><mn>1</mn></mrow></munderover><msub><mi>S</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>
+</div>
+
+<h2>DESIGN PRINCIPLES</h2>
+<div>
+  <div class="project-desc-lang lang-en" lang="en">
+    <h3>01 STRUCTURE</h3><p>The shortest rotational period is one SI second. The ratio between the longest and shortest periods is an integer power of two. The periods are formed from consecutive integer beat counts within this range.</p>
+    <h3>02 PROPORTION</h3><p>The radius of each circle and its sound duration are proportional to its rotational period. Sound frequency is inversely proportional to the rotational period.<br>All points share the same tangential speed, establishing a common scale for visual and auditory structures.</p>
+    <h3>03 SIGNAL</h3><p>The waveform is defined by a sine function, and its amplitude envelope by a squared sine function.<br>All sounds are formed by temporal scaling of the same waveform, without individual amplitude adjustments.</p>
+    <h3>04 FUNCTION</h3><p>Visual and auditory states are derived from a common phase variable.<br>The state at any given instant is independent of previous states or sound events.</p>
+    <h3>05 COMMON CYCLE</h3><p>The composition begins when all rotational phases coincide and ends the first time they coincide again.<br>The total duration is derived from the periodic structure.</p>
+    <h3>06 OBSERVATION</h3><p>The mathematical definition of the work is separated from its realization.<br>The observer&#x27;s actions affect only the conditions of observation, not the structure or temporal progression of the work.</p>
+  </div>
+  <div class="project-desc-lang lang-ja" lang="ja">
+    <h3>01 STRUCTURE</h3><p>最短回転周期を1 SI秒とする。最短周期と最長周期の比を2の整数乗とし、その間の周期を連続する整数拍によって構成する。</p>
+    <h3>02 PROPORTION</h3><p>各円の半径と発音時間を回転周期に比例させ、音の周波数を回転周期に反比例させる。<br>すべての点の円周速度を統一し、視覚と聴覚に共通する尺度を形成する。</p>
+    <h3>03 SIGNAL</h3><p>波形にはサイン関数を、振幅包絡にはサイン関数の二乗を用いる。<br>すべての発音を同一の波形の時間的伸縮によって構成し、個別の振幅補正を行わない。</p>
+    <h3>04 FUNCTION</h3><p>視覚と聴覚を共通の位相変数から導出する。<br>任意の時刻における状態は、過去の状態や発音履歴に依存しない。</p>
+    <h3>05 COMMON CYCLE</h3><p>すべてのリングの位相が一致する瞬間を開始点とし、再び一致する最初の瞬間を終点とする。<br>演奏時間は周期構造から導出される。</p>
+    <h3>06 OBSERVATION</h3><p>作品の数学的定義と実現方法を分離する。<br>鑑賞者の操作は観測条件にのみ作用し、作品の構造と時間の進行には作用しない。</p>
+  </div>
+</div>
+<section lang="en">
+<h2>DOCUMENTATION</h2>
+<p class="project-source"><a href="/works/2612-3/documents/SCORE.pdf" target="_blank" rel="noopener">SCORE — PDF</a><br><a href="/works/2612-3/documents/MATHEMATICAL-PROPERTIES.pdf" target="_blank" rel="noopener">MATHEMATICAL PROPERTIES — PDF</a><br><a href="/works/2612-3/documents/TECHNICAL-NOTES.pdf" target="_blank" rel="noopener">TECHNICAL NOTES — PDF</a><br><a href="/works/2612-3/documents/VALIDATION.txt" target="_blank" rel="noopener">VALIDATION RESULTS — TXT</a></p>
+</section>
+<section lang="en">
+<h2>SOURCE CODE</h2>
+<p class="project-source"><a href="https://github.com/slvgallo/slvgallo.github.io/tree/main/works/2612-3">GitHub</a></p>
+</section>
+<section lang="en">
+<h2>LICENSE</h2>
+<p class="project-source">Source code — <a href="/works/2612-3/LICENSE-MIT.txt">MIT License</a><br>
+Composition, score and documentation — <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+<p>© 2026 slvgallo</p>
+</section>

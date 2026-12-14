@@ -948,6 +948,7 @@ a img {
   justify-content: space-between;
   align-items: center;
   gap: 1em;
+  margin-bottom: 20px;
 }
 
 .entry-title {
@@ -997,9 +998,20 @@ a img {
 }
 
 #project-desc h2 {
-  font-size: 1em;
+  font-size: 1.5em;
   line-height: inherit;
   margin: 2.5em 0 0.65em;
+}
+
+.work-title-row + #project-desc > h2:first-child,
+.work-title-row + #project-desc > .project-desc-lang:first-child > h2:first-child,
+.work-title-row + #project-desc > .project-desc-lang.lang-ja:nth-child(2) > h2:first-child {
+  margin-top: 0;
+}
+
+#project-desc h3 {
+  font-size: 1.25em;
+  margin: 1.75em 0 0.75em;
 }
 
 #project-desc .project-source a {
@@ -1023,6 +1035,39 @@ html.lang-ja-active .project-desc-lang.lang-ja {
   }
 
   html.lang-en-active #project-desc .project-desc-lang.lang-en {
+    text-align: left;
+  }
+}
+
+#project-desc math[display="block"] {
+  margin: 1em 0;
+  font-size: 1.15em;
+  padding-block: 0.5em;
+  overflow-wrap: anywhere;
+}
+
+#project-desc .math-align-equals mtd:first-child {
+  text-align: right;
+  padding-inline-end: 0.2em;
+}
+
+#project-desc .math-align-equals mtd:nth-child(2) {
+  text-align: left;
+  padding-inline-start: 0.2em;
+}
+
+
+#project-desc .math-cases mtd {
+  text-align: left;
+  padding-inline: 0.3em;
+}
+
+#project-desc .math-vector mtd {
+  padding-inline: 0.2em;
+}
+
+@media (max-width: 768px) {
+  #project-desc [lang="en"] {
     text-align: left;
   }
 }
@@ -1603,3 +1648,10 @@ html.lang-ja-active .lang-ja {
 .viewer3d-dialog { overscroll-behavior:contain; }
 
 .viewer3d-open[hidden],.viewer3d-close[hidden] { display:none; }
+
+/* Preserve room for the rings above the time readout on short landscape screens. */
+@media (min-width: 769px) and (max-height: 480px) {
+  .html-wrap--square:has(iframe[src$="/2612-3/CommonCycle/"]) {
+    min-height: 440px;
+  }
+}

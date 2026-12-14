@@ -1,6 +1,6 @@
 const fs = require('fs-extra');
 const path = require('path');
-const { readCustomContent } = require('./custom-content');
+const { readCustomContent, readDescriptionHtml } = require('./custom-content');
 
 class DataValidator {
   constructor() {
@@ -54,6 +54,7 @@ class DataValidator {
 
     try {
       readCustomContent(work, path.join(__dirname, '..'));
+      readDescriptionHtml(work, path.join(__dirname, '..'));
     } catch (error) {
       this.errors.push(`Work #${index} (${work.id}): ${error.message}`);
     }
