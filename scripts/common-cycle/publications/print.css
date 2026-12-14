@@ -1,0 +1,23 @@
+@page {
+  size: A4 portrait;
+  margin: 25mm 28mm;
+  @bottom-left { content: "© 2026 slvgallo"; font: 8pt Helvetica, Arial, sans-serif; }
+  @bottom-center { content: "CC BY-NC 4.0"; font: 8pt Helvetica, Arial, sans-serif; }
+  @bottom-right { content: counter(page); font: 8pt Helvetica, Arial, sans-serif; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: black; font: 10.5pt/15pt Helvetica, Arial, sans-serif; }
+h1 { font-size: 24pt; line-height: 1.1; margin: 0 0 3mm; }
+h1 + p { font-size: 12pt; margin: 0 0 10mm; }
+h2, h3 { font-size: 12pt; line-height: 1.25; margin: 6mm 0 2mm; break-after: avoid; }
+h3 { font-size: 10pt; }
+p { margin: 0 0 2.8mm; orphans: 2; widows: 2; }
+math { font-family: "STIX Two Math", math; }
+math[display="block"] { text-align: center; margin: 3mm 0; break-inside: avoid; }
+p:has(> math[display="block"]) { break-inside: avoid; }
+.new-page { break-before: page; margin-top: 0; }
+
+.score h3:not(.new-page) { margin-top: 12mm; }
+.score math[display="block"] { font-size: 12.3pt; margin: 6mm 0; }
+.mathematical-properties #global-mean-square ~ p { margin-bottom: 1.8mm; }
+.mathematical-properties #global-mean-square ~ p math[display="block"] { margin-block: 1.6mm; }

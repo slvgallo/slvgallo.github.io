@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>COMMON CYCLE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="work">
+    <header class="work-header">
+      <h1>COMMON CYCLE</h1>
+      <div class="controls">
+        <button id="listen" type="button" aria-pressed="false">LISTEN</button>
+        <label>VOLUME <input class="volume-slider" type="range" min="0" max="1" step=".01" value="1"></label>
+        <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+        </button>
+      </div>
+      <p id="notice" role="status"></p>
+    </header>
+    <div class="stage">
+      <canvas role="img" aria-label="Concentric circles and phase points"></canvas>
+    </div>
+    <footer class="work-footer">
+      <dl class="time-grid">
+        <div><dt>START</dt><dd id="start"></dd></div>
+        <div><dt>ELAPSED TIME</dt><dd id="elapsed"></dd></div>
+        <div><dt>ELAPSED BEATS</dt><dd id="beats"></dd></div>
+        <div><dt>PROGRESS</dt><dd id="progress"></dd></div>
+        <div><dt>DURATION</dt><dd id="duration"></dd></div>
+        <div><dt>REMAINING TIME</dt><dd id="remaining"></dd></div>
+        <div><dt>COMMON CYCLE</dt><dd id="cycle"></dd></div>
+        <div><dt>STATE</dt><dd id="state"></dd></div>
+      </dl>
+      <div class="information-controls">
+        <button id="information" type="button" aria-haspopup="dialog" aria-controls="information-dialog">INFORMATION</button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="information-dialog" lang="en" aria-labelledby="information-title">
+    <header class="information-header">
+      <h1 id="information-title">COMMON CYCLE</h1>
+      <form method="dialog"><button type="submit" autofocus aria-label="Close information">×</button></form>
+    </header>
+    <div id="information-text"></div>
+    <a class="information-logo" href="/works/2612-3.html" target="_top" aria-label="COMMON CYCLE project page">
+      <img src="https://res.cloudinary.com/ddwxt9vnm/image/upload/v1770835387/slv_dvvrdo.svg" alt="slvgallo" loading="lazy">
+    </a>
+  </dialog>
+  <script type="module" src="information.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

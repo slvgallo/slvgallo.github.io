@@ -133,7 +133,7 @@ function generateMediaHTML(mediaItem, isPriority = false, workTitle = '') {
           ? ` style="${ratioVars.join('; ')}"`
           : '';
         return `<div class="html-wrap${ratioClass}"${ratioStyle}>
-          <iframe src="${urlAttribute(hSrc)}" frameborder="0" allow="autoplay" allowfullscreen></iframe>
+          <iframe src="${urlAttribute(hSrc)}"${mediaItem.title ? ` title="${escapeHtml(mediaItem.title)}"` : ''} frameborder="0" allow="autoplay" allowfullscreen></iframe>
         </div>`;
 
       case 'link-card':

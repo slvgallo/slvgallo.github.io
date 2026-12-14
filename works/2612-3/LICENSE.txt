@@ -1,0 +1,25 @@
+COMMON CYCLE
+© 2026 slvgallo
+
+Source code — MIT License
+The numerical, rendering and audio implementation, and the
+work-specific reproduction and typesetting scripts in scripts/common-cycle/,
+are distributed under LICENSE-MIT.txt. Commercial use, modification and
+redistribution of that code are permitted under the MIT terms.
+
+Composition, score and documentation — CC BY-NC 4.0
+The composition and protected expression in the score, mathematical
+properties, technical notes, editorial text and original visual design
+are licensed under Creative Commons Attribution-NonCommercial 4.0 International.
+https://creativecommons.org/licenses/by-nc/4.0/
+This includes STATEMENT and DESIGN PRINCIPLES. In description.html, for
+example, the implementation markup is MIT-licensed and the editorial prose
+is licensed under CC BY-NC 4.0. The same distinction applies to artistic
+and editorial content embedded in other software files. CC BY-NC 4.0 does
+not restrict the rights granted to the software under the MIT License.
+Commercial use of the protected artistic or editorial content requires
+separate permission from slvgallo.
+
+These notices cover COMMON CYCLE. They do not assert rights over mathematical
+facts, formulas or ideas. Shared portfolio code, logos, brands, third-party
+assets and other works retain their own terms.

@@ -1,0 +1,97 @@
+COMMON CYCLE
+VALIDATION
+
+READY WITH LIMITATIONS
+Formal review completed on 14 December 2026. Of 168 recorded checks, 157 passed,
+one failed, nine were not tested and one was not applicable (repetition).
+The failed request was the portfolio's Cloudflare analytics on localhost.
+The work modules, score, audio comparisons and local publication links passed.
+
+1. MATHEMATICAL VALIDATION
+
+The mathematical properties manuscript contains the derivations.
+01  Period, radius, duration and inverse frequency have the same 16:1 span.
+02  Tangential speed in normalized coordinates is π/8 per SI second during motion.
+03  Period times carrier frequency is 2048; carrier ratios are rational.
+04  Each ring time-scales one pulse containing 512 carrier oscillations.
+05  The zero-extended pulse is C². Its third derivative jumps by ±12π³C/D³.
+06  On its sounding interval the pulse is a sum of three sine terms.
+07  Each unscaled ring has period mean square 3/64.
+08  The first joint return is at 144,403,552,893,600 beats, or 72,201,776,446,800 s.
+09  The periodically extended audio and visual states have this same least
+    period. Only a joint onset attains the maximum third-derivative jump.
+10  The normalized mix has magnitude at most one; mean active interval count 7.75.
+11  Each pulse is antisymmetric about its midpoint. The performance mean is zero.
+12  Composite mean square includes all pairwise cross terms (see below).
+13  The maximal terminal silence is exactly 0.75 s; the points continue to move.
+
+2. NUMERICAL VALIDATION
+
+Continuous-time pair integrals were evaluated on all 465 pair periods at
+32 and 60 decimal digits. The sum of the cross terms was −3.55628263578812e−8.
+Composite mean square ≈ 0.001512096700181423; RMS ≈ 0.03888568760072815;
+level ≈ −28.20420434 dBFS. The independent midpoint calculation at 8,192
+points per beat gave RMS 0.03888568760072662. These are numerical estimates.
+
+All 75 Node checks passed. Integer remainder evaluation preserved phase near
+the endpoint; direct absolute-time floating-point conversion in the comparison
+would have erred by 0.00775 turns. The tests included before start, start,
+1 / 1,000 / 1,000,000 Julian years, final release, endpoint and after completion.
+No endpoint attack was included. Resynchronization reached zero gain before
+reconstructing the new absolute position.
+
+3. BROWSER VALIDATION
+
+Chrome, Edge and Firefox each rendered sixteen one-second mono buffers using
+the actual AudioWorklet. The four positions were mid-note, crossing the start,
+one million years after the origin, and crossing the final release and endpoint.
+The independent rational-time reference included the initial observer fade.
+
+Sample rate    Cases across browsers   Samples     Largest absolute error*
+44,100 Hz      12                       529,200     6.05e−8
+48,000 Hz      12                       576,000     7.03e−8
+88,200 Hz      12                     1,058,400     7.23e−8
+96,000 Hz      12                     1,152,000     7.03e−8
+Total          48                     3,315,600
+* Upper bounds rounded upward for display. Largest case RMS error < 7.42e−9.
+
+Chrome foreground observation lasted 631.2 s with 37,808 animation callbacks
+and zero browser-reported underruns. Two anchors were posted, including one
+measured correction exceeding 2 ms. The synchronization fade was 20 ms per
+side. An armed context, hidden 308 s before the origin, was running on both
+sides of the start and returned to PERFORMING when shown. No microphone
+measurement of physical onset or audiovisual latency was made.
+
+4. TEST ENVIRONMENT
+
+macOS 26.6.2 arm64; Node 24.18.0; Python 3.9 with mpmath 1.4.1.
+Chrome 159.0.8154.58, Edge 138.0.3351.65 and Firefox 140.0.2.
+Tested base commit 264ec593d4af6df73e9606de0946fb173f375174 plus working-tree
+changes. The detailed record identifies the tested files by SHA-256.
+Release editing changed description.html and its panel content selector.
+The score, clock, audio processor, drawing/control module, index and stylesheet
+match the recorded hashes. This summary reports the original measurements.
+
+5. KNOWN LIMITATIONS
+
+Desktop Safari automation was disabled. iOS and Android hardware, physical
+touch, sleep/wake, audio device switching, speaker listening, physical output
+latency, the full performance lifetime and the deployed HTTPS origin were
+not verified. Mobile layouts were emulated. POSIX time approximates elapsed
+SI time. Browser suspension can interrupt observation. A finite memory trace
+cannot establish leak freedom. Analytics CORS on localhost affects telemetry.
+
+6. REPRODUCTION
+
+Repository directory: scripts/common-cycle/
+Formal evidence: validation-record.txt (per-check results and clock traces).
+Processor and clock: node scripts/common-cycle/validate.mjs
+Independent integral: python3 scripts/common-cycle/correlations.py (mpmath)
+Independent quadrature: node scripts/common-cycle/quadrature.mjs
+Browser tests: serve the built portfolio on localhost:8080. Set BROWSER to a
+Chromium-family executable and run browser.cjs or observe.cjs with Node.
+Use observe.cjs --background-start for hidden onset. For Firefox, set FIREFOX
+to its executable and run firefox.cjs. See the work README for publications.
+
+© 2026 slvgallo. Composition, score and documentation — CC BY-NC 4.0.
+https://creativecommons.org/licenses/by-nc/4.0/
