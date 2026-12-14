@@ -2,6 +2,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const { thumbnailSources } = require('../js/thumbnails.mjs');
 const { checkLinks } = require('./check-links');
+const { canCopyPublicationPath } = require('./publish-paths');
 const { generateMediaHTML } = require('./media');
 const { readCustomContent, readDescriptionHtml } = require('./custom-content');
 const { escapeHtml, serializeJson, urlAttribute, assertWorkId } = require('./html');
@@ -337,13 +338,14 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
   copyAssets() {
     console.log('📦 Copying assets...');
 
+    const options = { filter: source => canCopyPublicationPath(source, this.config.srcDir) };
     const assets = ['css', 'js', 'img', 'data', 'viewers'];
     assets.forEach(asset => {
       const src = path.join(this.config.srcDir, asset);
       const dest = path.join(this.config.distDir, asset);
 
       if (fs.existsSync(src)) {
-        fs.copySync(src, dest);
+        fs.copySync(src, dest, options);
         console.log(`   ✓ Copied ${asset}/`);
       }
     });
@@ -352,22 +354,20 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
     const faviconSrc = path.join(this.config.srcDir, 'favicon.ico');
     const faviconDest = path.join(this.config.distDir, 'favicon.ico');
     if (fs.existsSync(faviconSrc)) {
-      fs.copySync(faviconSrc, faviconDest);
+      fs.copySync(faviconSrc, faviconDest, options);
       console.log('   ✓ Copied favicon.ico');
     }
 
     // worksディレクトリ内の静的ファイル（HTMLファイル以外）をコピー
     const worksSrc = path.join(this.config.srcDir, 'works');
-    if (fs.existsSync(worksSrc)) {
+    if (fs.existsSync(worksSrc) && canCopyPublicationPath(worksSrc, this.config.srcDir)) {
       const files = fs.readdirSync(worksSrc);
       files.forEach(file => {
         if (!file.endsWith('.html')) {
           fs.copySync(
             path.join(worksSrc, file),
             path.join(this.config.distDir, 'works', file),
-            file === '2612-3' ? {
-              filter: src => !['README.md', 'package.json', '.DS_Store'].includes(path.basename(src))
-            } : {}
+            options
           );
         }
       });

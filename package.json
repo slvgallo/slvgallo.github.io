@@ -13,7 +13,8 @@
     "preview": "npm run build && npm run serve",
     "test": "node scripts/test-custom-content.js && node --test scripts/*.test.js",
     "check": "npm run validate && npm test && npm run build",
-    "check:links": "node scripts/check-links.js"
+    "check:links": "node scripts/check-links.js",
+    "check:publish": "node scripts/check-publish.js"
   },
   "dependencies": {
     "express": "^5.3.0",
