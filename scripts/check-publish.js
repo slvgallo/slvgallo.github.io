@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { gunzipSync, inflateRawSync } = require('node:zlib');
 const { excludedPublicationPath } = require('./publish-paths');
 
@@ -36,6 +37,14 @@ const problems = new Set();
 let stopped = false;
 let checked = 0;
 const limits = new Set();
+const reviewedCredit = {
+  filename: 'viewers/3d/js/lib/three/addons/libs/meshopt_decoder.module.js',
+  sha256: '01f48524f4bac6141eaba07e94cc36e7ee56f311796fa6117c159842941b0468'
+};
+const reviewedDictionary = {
+  filename: 'works/2610-1/vendor/kuromoji/dict/tid_pos.dat.gz',
+  sha256: '60dbfc99a6ab993f30c5dab648bec6ad7f9aaefa5c14e1843837d95e509f8895'
+};
 const metadataExtensions = /\.(?:png|jpe?g|webp|tiff?|heic|pdf|svg|fbx|glb|gltf|obj|mtl|mp3|wav|flac|m4a|mp4|mov|ogg|webm|psd|ai|blend|c4d|3dm)$/i;
 const binaryExtensions = /\.(?:glb|fbx|blend|c4d|3dm|psd|avi|mov|mp4|mp3|wav|ico|png|jpe?g|webp|pdf|tiff?|heic|flac|m4a|ogg|webm|wasm|woff2?|ttf|bin)$/i;
 const exiftool = spawnSync('exiftool', ['-ver'], { stdio: 'ignore' }).status === 0;
@@ -50,7 +59,7 @@ function report(severity, filename, rule) {
   if (severity === 'STOP') stopped = true;
 }
 
-function scanText(text, filename, binary, externalRefs) {
+function scanText(text, filename, binary, externalRefs, creditReviewed = false) {
   const privateKey = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/;
   const token = /\b(?:gh[pousr]_[a-zA-Z0-9]{25,}|github_pat_[a-zA-Z0-9_]{40,}|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[\w-]{35}|sk_(?:live|test)_[A-Za-z0-9]{16,}|sk-proj-[\w-]{30,}|xox[baprs]-[\w-]{12,})\b/;
   if (privateKey.test(text) || token.test(text) ||
@@ -69,10 +78,31 @@ function scanText(text, filename, binary, externalRefs) {
   if (!binary && [...text.matchAll(/\b[\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,}\b/g)].some(([value]) =>
     !emails.has(value.toLowerCase()) &&
     !/@(?:users\.noreply\.github\.com|example\.(?:com|net|org))$/i.test(value) &&
-    value.toLowerCase() !== 'noreply@github.com')) report('WARN', filename, 'email candidate');
-  if (externalRefs && /(?:https?:\/\/|file:\/\/|(?:^|[\s"'])\.\.\/[\w.-])/im.test(text)) {
+    value.toLowerCase() !== 'noreply@github.com')) {
+    if (creditReviewed) report('INFO', filename, 'reviewed third-party credit (SHA-256 matched)');
+    else report('WARN', filename, 'email candidate');
+  }
+  if (externalRefs && hasAssetReference(text, filename)) {
     report('WARN', filename, 'external or relative asset reference candidate');
   }
+}
+
+function hasAssetReference(text, filename) {
+  let references = text;
+  if (/\.svg$/i.test(filename)) {
+    // Only namespace declarations with these exact standard values are exempt.
+    references = text.replace(/\s+xmlns(?::[\w.-]+)?\s*=\s*(["'])(?:http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink|XML\/1998\/namespace|1999\/xhtml))\1/g, '');
+    const attributes = references.matchAll(/\s+(?:[\w.-]+:)?(?:href|src)\s*=\s*(["'])([^"']*)\1/gi);
+    const styles = references.matchAll(/\b(?:url\(\s*|@import\s+)(["']?)([^\s"')]+)\1/gi);
+    for (const [, , value] of [...attributes, ...styles]) {
+      if (value.trim() && !/^(?:#|data:)/i.test(value.trim())) return true;
+    }
+  }
+  return /(?:https?:\/\/|file:\/\/|(?:^|[\s"'])\.\.\/[\w.-])/im.test(references);
+}
+
+function matchesReview(data, review) {
+  return createHash('sha256').update(data).digest('hex') === review.sha256;
 }
 
 function scanArchive(data, filename, depth) {
@@ -146,6 +176,15 @@ function checkMember(name, filename) {
 }
 
 function scanData(data, filename, depth = 0) {
+  const creditReviewed = depth === 0 && filename === reviewedCredit.filename && matchesReview(data, reviewedCredit);
+  if (depth === 0 && filename === reviewedDictionary.filename) {
+    if (matchesReview(data, reviewedDictionary)) {
+      report('INFO', filename, 'reviewed dictionary (SHA-256 matched)');
+      limits.add('reviewed Kuromoji dictionary exceeds the 20 MiB expansion limit; contents not rescanned');
+      return;
+    }
+    report('STOP', filename, 'reviewed dictionary hash changed; review the new data');
+  }
   const z = data[0] === 0x50 && data[1] === 0x4b && [3, 5].includes(data[2]);
   if (z || (data[0] === 0x1f && data[1] === 0x8b) || data.toString('ascii', 257, 262) === 'ustar') {
     try {
@@ -174,7 +213,7 @@ function scanData(data, filename, depth = 0) {
     }
   }
   const text = data.toString(binary ? 'latin1' : 'utf8');
-  scanText(text, filename, binary, externalRefs);
+  scanText(text, filename, binary, externalRefs, creditReviewed);
   if (binary) {
     // Recover ASCII-range UTF-16 strings without treating the entire payload as text.
     for (const match of text.matchAll(/(?:[ -~]\x00){8,}|(?:\x00[ -~]){8,}/g)) {
@@ -184,6 +223,15 @@ function scanData(data, filename, depth = 0) {
       limits.add('unrecognized binary format: internal strings only');
     }
   }
+}
+
+function isPdfBrowserCreator(filename, key, text) {
+  // Require a complete UA with conventional platform and version tokens.
+  const chrome = /^Mozilla\/5\.0 \((?:Macintosh; Intel Mac OS X [\d_]+|Windows NT [\d.]+(?:; Win64; x64)?|X11; Linux x86_64)\) AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) (?:HeadlessChrome|Chrome)\/[\d.]+ Safari\/[\d.]+(?: Edg\/[\d.]+)?$/;
+  const safari = /^Mozilla\/5\.0 \(Macintosh; Intel Mac OS X [\d_]+\) AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Version\/[\d.]+ Safari\/[\d.]+$/;
+  const firefox = /^Mozilla\/5\.0 \((?:Macintosh; Intel Mac OS X [\d._]+|Windows NT [\d.]+(?:; Win64; x64)?|X11; Linux x86_64); rv:[\d.]+\) Gecko\/\d+ Firefox\/[\d.]+$/;
+  return /\.pdf$/i.test(filename) && key === 'PDF:Creator' &&
+    [chrome, safari, firefox].some(pattern => pattern.test(text));
 }
 
 function readMetadata(file, filename) {
@@ -208,12 +256,21 @@ function readMetadata(file, filename) {
       const text = typeof item === 'string' ? item : JSON.stringify(item);
       if (/(?:GPS|SerialNumber|Location)/i.test(key)) report('WARN', filename, 'location or device metadata');
       if (/(?:Author|Artist|Creator|Owner)/i.test(key) && text.toLowerCase() !== 'slvgallo') {
-        report('WARN', filename, 'creator or owner metadata');
+        if (isPdfBrowserCreator(filename, key, text)) report('INFO', filename, 'PDF Creator contains browser/OS information');
+        else report('WARN', filename, 'creator or owner metadata');
       }
       scanText(text, filename, false, false);
     }
   } catch {
     limits.add('ExifTool could not fully interpret some selected assets');
+  }
+}
+
+function reportOversize(filename, rule) {
+  if (filename === reviewedDictionary.filename) {
+    report('STOP', filename, 'reviewed dictionary exceeds the inspection limit; review the new data');
+  } else {
+    report('WARN', filename, rule);
   }
 }
 
@@ -250,7 +307,7 @@ function inspectFile(base, filename) {
     return;
   }
   if (stat.size > limit) {
-    report('WARN', filename, 'file exceeds 20 MiB; not inspected');
+    reportOversize(filename, 'file exceeds 20 MiB; not inspected');
     return;
   }
   if (/\.(?:7z|rar)$/i.test(filename)) report('WARN', filename, 'unsupported archive format');
@@ -321,7 +378,7 @@ try {
       }
       const size = Number(git(['cat-file', '-s', ':' + filename]).toString());
       if (size > limit) {
-        report('WARN', filename, 'staged blob exceeds 20 MiB; not inspected');
+        reportOversize(filename, 'staged blob exceeds 20 MiB; not inspected');
         continue;
       }
       const blob = git(['show', ':' + filename]);
@@ -340,7 +397,7 @@ try {
           report('STOP', filename, 'excluded file in a commit after the upstream base');
         }
         if (Number(git(['cat-file', '-s', oid])) > limit) {
-          report('WARN', filename, 'committed blob exceeds 20 MiB; not inspected');
+          reportOversize(filename, 'committed blob exceeds 20 MiB; not inspected');
         } else {
           const blob = git(['cat-file', 'blob', oid]);
           scanData(blob, filename);
