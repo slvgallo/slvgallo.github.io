@@ -3,7 +3,7 @@ const path = require('path');
 const { thumbnailSources } = require('../js/thumbnails.mjs');
 const { checkLinks } = require('./check-links');
 const { generateMediaHTML } = require('./media');
-const { readCustomContent } = require('./custom-content');
+const { readCustomContent, readDescriptionHtml } = require('./custom-content');
 const { escapeHtml, serializeJson, urlAttribute, assertWorkId } = require('./html');
 const {
   extractYouTubeId,
@@ -120,9 +120,10 @@ class SiteBuilder {
       ? `<p class="project-source">${label}: <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">${sourceName}</a></p>`
       : '';
 
-    const hasBilingualDescription = Boolean(work.desc_en && work.desc);
+    const description = readDescriptionHtml(work, this.config.srcDir);
+    const hasBilingualDescription = description?.bilingual ?? Boolean(work.desc_en && work.desc);
     // DESCRIPTION fills these language containers after its corpus loads.
-    const descriptionContent = work.presentation === 'self-editing-description'
+    const descriptionContent = description ? description.html : work.presentation === 'self-editing-description'
       ? '<div class="project-desc-lang lang-en"></div><div class="project-desc-lang lang-ja"></div>'
       : hasBilingualDescription
       ? `<div class="project-desc-lang lang-en">${formatDescription(work.desc_en)}${sourceMarkup('Source')}</div><div class="project-desc-lang lang-ja">${formatDescription(work.desc)}${sourceMarkup('出典')}</div>`
@@ -133,7 +134,8 @@ class SiteBuilder {
               <button id="lang-ja" class="lang-btn" type="button">JP</button>
             </div>`
       : '';
-    const metaDescription = escapeHtml(stripHtml(work.desc_en || work.desc).replace(/\s+/g, ' ').trim());
+    const firstParagraph = description?.html.match(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/i)?.[1];
+    const metaDescription = escapeHtml(stripHtml(firstParagraph || work.desc_en || work.desc).replace(/\s+/g, ' ').trim());
 
     const thumbInfo = this.getProcessedThumb(work.thumb);
     const optimizedThumb = optimizeCloudinaryUrl(thumbInfo.url || work.thumb || '');
@@ -362,7 +364,10 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
         if (!file.endsWith('.html')) {
           fs.copySync(
             path.join(worksSrc, file),
-            path.join(this.config.distDir, 'works', file)
+            path.join(this.config.distDir, 'works', file),
+            file === '2612-3' ? {
+              filter: src => !['README.md', 'package.json', '.DS_Store'].includes(path.basename(src))
+            } : {}
           );
         }
       });
