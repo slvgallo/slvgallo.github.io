@@ -74,3 +74,14 @@ jspm_packages/
 
 # Temporary build output (kept only if recovery fails)
 /dist.build-*/
+
+# Local portfolio material and credentials
+/DEVELOPMENT.md
+.env.*
+.npmrc
+.netrc
+.git-credentials
+*.p12
+*.pfx
+*.key
+*.bundle
