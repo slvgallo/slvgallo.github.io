@@ -1,5 +1,81 @@
 [
   {
+    "id": "2612-3",
+    "title": "COMMON CYCLE",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1797236743/CommonCycle_cas0mz.png",
+    "tags": [
+      "sound",
+      "code"
+    ],
+    "media": [
+      {
+        "type": "html",
+        "src": "/works/2612-3/CommonCycle/",
+        "aspectRatio": "1 / 1",
+        "aspectRatioMobile": "3 / 5",
+        "title": "COMMON CYCLE"
+      },
+      {
+        "type": "link-card",
+        "src": "/works/2612-3/CommonCycle/",
+        "title": "COMMON CYCLE",
+        "label": "Open Full Version",
+        "placement": "full"
+      }
+    ],
+    "descriptionHtml": {
+      "src": "works/2612-3/CommonCycle/description.html",
+      "bilingual": true
+    }
+  },
+  {
+    "id": "2612-2",
+    "title": "Aluminum Hanger",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796720778/AluminumHanger-1_kfzmnl.png",
+    "tags": ["object"],
+    "desc": "<p>Model: Hanger<br>Materials: Aluminum, Stainless Steel Cable</p><p>螺旋階段に吊るすハンガー</p>",
+    "desc_en": "<p>Model: Hanger<br>Materials: Aluminum, Stainless Steel Cable</p><p>A hanger designed to be suspended from a spiral staircase.</p>",
+    "media": [
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796720778/AluminumHanger-1_kfzmnl.png"
+      },
+      {
+        "type": "image2column",
+        "src": [
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796720859/AluminumHanger-2_spaihm.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796745309/AluminumHanger-3_uz2gca.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2612-1",
+    "title": "Downlight Shade",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713070/DownlightShade-1_s7ry5w.png",
+    "tags": ["object"],
+    "desc": "<p>Model: Lampshade<br>Materials: Printer Paper</p><p>ダウンライトの下で寝るためのランプシェード</p>",
+    "desc_en": "<p>Model: Downlight Shade<br>Materials: Printer Paper</p><p>A lampshade for sleeping under a downlight.</p>",
+    "media": [
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713070/DownlightShade-1_s7ry5w.png"
+      },
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-2_n2xvuj.png"
+      },
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-3_j0svcj.png"
+      },
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1796713072/DownlightShade-4_qpxnwr.png"
+      }
+    ]
+  },
+  {
     "id": "2611-2",
     "title": "Three Positions",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1795373948/3_ytkwsv.jpg",
@@ -588,8 +664,8 @@
   },
   {
     "id": "2209-1",
-    "title": "Steel Leg Furniture",
-    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelLegFurniture-1_lkgw7z.png",
+    "title": "Steel-Frame Furniture",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelFrameFurniture-1_lkgw7z.png",
     "tags": [
       "object"
     ],
@@ -597,19 +673,19 @@
     "media": [
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelLegFurniture-1_lkgw7z.png"
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769235997/SteelFrameFurniture-1_lkgw7z.png"
       },
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelLegFurniture-2_qxvdfo.png"
+        "src": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelFrameFurniture-2_qxvdfo.png"
       },
       {
         "type": "image2column",
         "src": [
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelLegFurniture-3_xxsjxx.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelLegFurniture-4_r8jr2t.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelLegFurniture-5_nwqtzx.png",
-          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238236/SteelLegFurniture-6_kza8cf.png"
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelFrameFurniture-3_xxsjxx.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238235/SteelFrameFurniture-4_r8jr2t.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1769238234/SteelFrameFurniture-5_nwqtzx.png",
+          "https://res.cloudinary.com/ddwxt9vnm/image/upload/f_png/v1769238236/SteelFrameFurniture-6_kza8cf.png"
         ]
       }
     ]
