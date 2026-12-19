@@ -7,8 +7,8 @@
       "sound",
       "code"
     ],
-    "desc": "<p>DEDUPEはデータの重複排除を意味する。本作品では、人間による創作とAIによる生成を、どちらも既存情報の複製と再構成として捉える。</p><p>一つの短い楽曲を制作し、それを基にAIを用いて、楽器編成や曲調の異なる16曲を生成した。実際に音響的な類似性を検出するのではなく、これら16曲すべてを既存情報の重複物と仮定し、その除去の過程を演奏を通じてシミュレートする。</p><p>プログラムは、16曲のステレオ音源を左右に分離した32チャンネルの音声データを扱い、その断片を確率的に選択・再構成する。各サンプルは一度だけ再生され、対応する波形は順次消去される。すべてのサンプルが再生し尽くされた時点で演奏は終了する。</p>",
-    "desc_en": "<p>DEDUPE refers to data deduplication. This work treats both human creation and AI generation as processes of replicating and recombining existing information.</p><p>A short piece of music was composed and used as the basis for sixteen AI-generated tracks with different instrumentation and musical styles. Rather than detecting actual acoustic similarities, the work assumes that all sixteen tracks are redundant copies of existing information and simulates the process of their removal through performance.</p><p>The program works with thirty-two channels of audio data derived from the left and right channels of the sixteen stereo tracks. Fragments from these channels are selected and recombined probabilistically. Each sample is played only once, and the corresponding portions of the waveforms are progressively erased. The performance ends once every sample has been played.</p>",
+    "desc": "<p>DEDUPEはデータの重複排除を意味する。本作品は、重複排除の過程を演奏を通じてシミュレートする。</p><p>一つの短い楽曲を基に、AIを用いて楽器編成や曲調の異なる16曲を生成した。実際の音響的な類似性にかかわらず、全音源を既存情報の重複物と仮定し、除去の対象とする。</p><p>人間による創作もAIによる生成も、既存情報の複製と再構成として捉える。</p>",
+    "desc_en": "<p>DEDUPE refers to data deduplication. This work simulates the process of deduplication through performance.</p><p>A short piece of music was used as the basis for sixteen AI-generated tracks with different instrumentation and musical styles. Regardless of any actual acoustic similarity, all sixteen tracks are assumed to be redundant copies of existing information and designated for removal.</p><p>Both human creation and AI generation are regarded as processes of replicating and recombining existing information.</p>",
     "media": [
       {
         "type": "html",
