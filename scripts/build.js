@@ -101,7 +101,6 @@ class SiteBuilder {
    * テンプレート置換
    */
   replaceTemplate(template, work) {
-    const tagsText = work.tags ? work.tags.map(tag => `#${tag}`).join(' ') : '';
     const tagsHtml = work.tags
       ? work.tags.map(tag => `<a href="../index.html?filter=${encodeURIComponent(tag)}" class="project-tag">#${escapeHtml(tag)}</a>`).join(' ')
       : '';
@@ -128,9 +127,9 @@ class SiteBuilder {
     const hasBilingualDescription = description?.bilingual ?? Boolean(work.desc_en && work.desc);
     // DESCRIPTION fills these language containers after its corpus loads.
     const descriptionContent = description ? description.html : work.presentation === 'self-editing-description'
-      ? '<div class="project-desc-lang lang-en"></div><div class="project-desc-lang lang-ja"></div>'
+      ? '<div class="project-desc-lang lang-en" lang="en"></div><div class="project-desc-lang lang-ja" lang="ja"></div>'
       : hasBilingualDescription
-      ? `<div class="project-desc-lang lang-en">${formatDescription(work.desc_en)}${sourceMarkup('Source')}</div><div class="project-desc-lang lang-ja">${formatDescription(work.desc)}${sourceMarkup('出典')}</div>`
+      ? `<div class="project-desc-lang lang-en" lang="en">${formatDescription(work.desc_en)}${sourceMarkup('Source')}</div><div class="project-desc-lang lang-ja" lang="ja">${formatDescription(work.desc)}${sourceMarkup('出典')}</div>`
       : `${formatDescription(work.desc)}${sourceMarkup('出典')}`;
     const languageButtons = hasBilingualDescription
       ? `<div class="lang-buttons" role="group" aria-label="Description language">
@@ -162,7 +161,6 @@ class SiteBuilder {
       .replace(/\{\{LANG_BUTTONS\}\}/g, () => languageButtons)
       .replace(/\{\{DATE\}\}/g, this.generateDateFromId(work.id))
       .replace(/\{\{THUMB\}\}/g, () => urlAttribute(optimizedThumb))
-      .replace(/\{\{TAGS_TEXT\}\}/g, () => escapeHtml(tagsText))
       .replace(/\{\{TAGS_HTML\}\}/g, () => tagsHtml);
   }
 
@@ -198,6 +196,8 @@ class SiteBuilder {
           });
         }
 
+        html = html.replace('{{VIEWER_SCRIPT}}', work.media?.some(item => item.type === 'viewer3d')
+          ? '<script type="module" src="../js/viewer3d.js"></script>' : '');
         html = html.replace('{{FULL_MEDIA_CONTENT}}', () => fullMediaContent);
         html = html.replace('{{MEDIA_CONTENT}}', () => contentMediaContent);
 
@@ -335,14 +335,14 @@ ${serializeJson(processedWorks)}
     console.log('📦 Copying assets...');
 
     const options = { filter: source => canCopyPublicationPath(source, this.config.srcDir) };
-    const assets = ['css', 'js', 'img', 'data', 'viewers'];
+    const assets = ['css', 'js', 'img', 'data', 'viewers', 'robots.txt'];
     assets.forEach(asset => {
       const src = path.join(this.config.srcDir, asset);
       const dest = path.join(this.config.distDir, asset);
 
       if (fs.existsSync(src)) {
         fs.copySync(src, dest, options);
-        console.log(`   ✓ Copied ${asset}/`);
+        console.log(`   ✓ Copied ${asset}`);
       }
     });
 
@@ -390,8 +390,6 @@ ${serializeJson(processedWorks)}
   generateSitemap(works) {
     console.log('🗺️  Generating sitemap...');
 
-    const now = new Date().toISOString();
-
     // XML escape function for safe XML generation
     function escapeXml(str) {
       return str
@@ -406,16 +404,10 @@ ${serializeJson(processedWorks)}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://slvgallo.github.io/</loc>
-    <lastmod>${now}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
   </url>
 
   <url>
     <loc>https://slvgallo.github.io/profile.html</loc>
-    <lastmod>${now}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
 
 `;
@@ -423,9 +415,6 @@ ${serializeJson(processedWorks)}
     works.forEach(work => {
       sitemap += `  <url>
     <loc>https://slvgallo.github.io/works/${escapeXml(work.id)}.html</loc>
-    <lastmod>${now}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 `;
     });
