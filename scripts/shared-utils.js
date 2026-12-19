@@ -62,7 +62,7 @@ function extractPublicIdFromCloudinaryUrl(url) {
  * すべての画像ソースに透かしOGPを適用
  * @param {string} imageSource
  */
-function generateOGPImageUrl(imageSource) {
+function generateOGPImageUrl(imageSource, useHq = false) {
   if (!imageSource) return null;
 
   // Root-relative assets are served by this site and cannot be fetched by
@@ -96,7 +96,7 @@ function generateOGPImageUrl(imageSource) {
   if (imageSource.includes('youtube.com') || imageSource.includes('youtu.be')) {
     const videoId = extractYouTubeId(imageSource);
     if (videoId) {
-      imageUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+      imageUrl = `https://img.youtube.com/vi/${videoId}/${useHq ? "hqdefault" : "maxresdefault"}.jpg`;
     }
   }
   

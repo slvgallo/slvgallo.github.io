@@ -1,6 +1,7 @@
 [
   {
     "id": "2612-4",
+    "appPages": ["DEDUPE.html"],
     "title": "DEDUPE",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1797650009/DEDUPE_mppm5a.png",
     "tags": [
@@ -28,6 +29,7 @@
   },
   {
     "id": "2612-3",
+    "appPages": ["CommonCycle/index.html"],
     "title": "COMMON CYCLE",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1797236743/CommonCycle_cas0mz.png",
     "tags": [
@@ -118,6 +120,7 @@
   },
   {
     "id": "2611-1",
+    "appPages": ["STSQv3.html", "StepSequencerVer3.html"],
     "title": "STEP SEQUENCER Ver. 3.0",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1794542557/STSQ_yut5mq.jpg",
     "tags": [
@@ -157,6 +160,7 @@
   },
   {
     "id": "2610-1",
+    "appPages": ["GPN.html", "GRAPHONEME.html"],
     "title": "GRAPHONEME",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1792090018/GRAPHONEME_p5uybt.png",
     "tags": [
@@ -203,6 +207,7 @@
   },
   {
     "id": "2608-2",
+    "appPages": ["PhaseShiftingRhythmPracticeTool.html"],
     "title": "Phase-Shifting Rhythm Practice Tool",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1786930728/PhaseShiftingRhythmPracticeTool_gi2ibe.png",
     "tags": [
@@ -229,6 +234,7 @@
   },
   {
     "id": "2608-1",
+    "appPages": ["DESCRIPTION.html"],
     "title": "DESCRIPTION",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1785579542/DESCRIPTION_kxavkr.png",
     "tags": [
@@ -241,6 +247,7 @@
   },
   {
     "id": "2607-5",
+    "appPages": ["PLTM.html", "POLYRHYTHMETER.html"],
     "title": "POLYRHYTHMETER",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1785435812/POLYRHYTHMETER_bfrrns.png",
     "tags": [
@@ -266,6 +273,7 @@
   },
   {
     "id": "2607-4",
+    "appPages": ["PQP.html", "PeirceQuincuncialProjection.html"],
     "title": "Peirce Quincuncial Projection",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1785266133/PeirceQuincuncialProjection_qlbs81.png",
     "tags": [
@@ -295,6 +303,7 @@
   },
   {
     "id": "2607-3",
+    "appPages": ["TIJP.html"],
     "title": "TIJP",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1785071064/copy_of_img_4757_yrnsah.jpg",
     "tags": [
@@ -316,6 +325,7 @@
   },
   {
     "id": "2607-2",
+    "appPages": ["DIJP.html"],
     "title": "DIJP",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1784822073/dual_interpretation_dya03n.jpg",
     "tags": [
@@ -337,6 +347,7 @@
   },
   {
     "id": "2607-1",
+    "appPages": ["JPGL.html"],
     "title": "JPGL",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1784655349/1-composite-03-seed-2710268557_nsvyto.jpg",
     "tags": [
@@ -429,6 +440,7 @@
   },
   {
     "id": "2601-1",
+    "appPages": ["KHGL.html"],
     "title": "KHGL",
     "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1768661103/KHGL-3_bb0now.png",
     "tags": [
@@ -1744,6 +1756,7 @@
   },
   {
     "id": "1010-1",
+    "useHqThumbnailForOgp": true,
     "title": "Falling Objects",
     "thumb": "https://www.youtube.com/watch?v=UJUFGfkpluY",
     "tags": [
@@ -1913,6 +1926,7 @@
   },
   {
     "id": "0910-3",
+    "useHqThumbnailForOgp": true,
     "title": "Tape Music",
     "thumb": "https://www.youtube.com/watch?v=5n3f5rm1_XE",
     "tags": [
@@ -2320,6 +2334,7 @@
   },
   {
     "id": "0906-2",
+    "useHqThumbnailForOgp": true,
     "title": "Camera Toss",
     "thumb": "https://www.youtube.com/watch?v=8EtjfGwnh10",
     "tags": [
@@ -2544,6 +2559,7 @@
   },
   {
     "id": "0903-7",
+    "useHqThumbnailForOgp": true,
     "title": "Camera Toss",
     "thumb": "https://www.youtube.com/watch?v=F8FofEhkmWw",
     "tags": [
@@ -2698,6 +2714,7 @@
   },
   {
     "id": "0812-7",
+    "useHqThumbnailForOgp": true,
     "title": "Tape Loop",
     "thumb": "https://www.youtube.com/watch?v=hICJCtOKd3Q",
     "tags": [
@@ -2769,6 +2786,7 @@
   },
   {
     "id": "0812-2",
+    "useHqThumbnailForOgp": true,
     "title": "Cow",
     "thumb": "https://www.youtube.com/watch?v=p-FHRbeO-t8",
     "tags": [
@@ -2798,6 +2816,7 @@
   },
   {
     "id": "0810-3",
+    "useHqThumbnailForOgp": true,
     "title": "Camera Toss",
     "thumb": "https://www.youtube.com/watch?v=I0VTk0MCBOo",
     "tags": [
@@ -2812,6 +2831,7 @@
   },
   {
     "id": "0810-2",
+    "useHqThumbnailForOgp": true,
     "title": "Camera Toss",
     "thumb": "https://www.youtube.com/watch?v=KjKgfdstyQs",
     "tags": [

@@ -1,3 +1,4 @@
+const { metadata, summary, applyAppMetadata } = require('./metadata');
 const fs = require('fs-extra');
 const path = require('path');
 const { thumbnailSources } = require('../js/thumbnails.mjs');
@@ -13,6 +14,8 @@ const {
   generateOGPImageUrl
 } = require('./shared-utils');
 
+const siteImage = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_1200,h_630,b_white/l_slvgallo_txf9dz,w_600/fl_layer_apply,g_center/f_auto,q_auto/v1770820480/ogp_blank_ghjrxq.png';
+
 class SiteBuilder {
   constructor() {
     this.config = {
@@ -22,6 +25,7 @@ class SiteBuilder {
       templatesDir: path.join(__dirname, '..', 'templates')
     };
 
+    this.appMetadata = new Map();
     this.stats = {
       pages: 0,
       images: 0,
@@ -114,7 +118,6 @@ class SiteBuilder {
       : '';
 
     const formatDescription = description => description || '';
-    const stripHtml = html => String(html || '').replace(/<[^>]*>/g, ' ');
     const sourceName = work.source?.name ? escapeHtml(work.source.name) : '';
     const sourceUrl = work.source?.url ? urlAttribute(work.source.url) : '';
     const sourceMarkup = label => sourceName && sourceUrl
@@ -135,8 +138,17 @@ class SiteBuilder {
               <button id="lang-ja" class="lang-btn" type="button">JP</button>
             </div>`
       : '';
-    const firstParagraph = description?.html.match(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/i)?.[1];
-    const metaDescription = escapeHtml(stripHtml(firstParagraph || work.desc_en || work.desc).replace(/\s+/g, ' ').trim());
+    const info = {
+      title: work.title + ' - slvgallo',
+      description: summary(work, description?.html),
+      image: generateOGPImageUrl(work.thumb, work.useHqThumbnailForOgp) || siteImage
+    };
+    for (const app of work.appPages || []) {
+      if (!/^(?:[\w-]+\/)*[\w-]+\.html$/.test(app)) throw Error('Invalid app path: ' + app);
+      const file = 'works/' + work.id + '/' + app;
+      // Keep each application's existing indexing policy.
+      this.appMetadata.set(file, metadata(info, '/' + file.replace(/\/index\.html$/, '/'), false));
+    }
 
     const thumbInfo = this.getProcessedThumb(work.thumb);
     const optimizedThumb = optimizeCloudinaryUrl(thumbInfo.url || work.thumb || '');
@@ -145,7 +157,7 @@ class SiteBuilder {
       .replace(/\{\{ID\}\}/g, () => work.id)
       .replace(/\{\{PAGE_MODIFIER_CLASS\}\}/g, () => squarePageClass)
       .replace(/\{\{TITLE\}\}/g, () => escapeHtml(work.title))
-      .replace(/\{\{META_DESC\}\}/g, () => metaDescription)
+      .replace('{{METADATA}}', () => metadata(info, '/works/' + work.id + '.html'))
       .replace(/\{\{DESC_CONTENT\}\}/g, () => descriptionContent)
       .replace(/\{\{LANG_BUTTONS\}\}/g, () => languageButtons)
       .replace(/\{\{DATE\}\}/g, this.generateDateFromId(work.id))
@@ -175,20 +187,6 @@ class SiteBuilder {
         let fullMediaContent = '';
         let contentMediaContent = '';
 
-        // OGP画像の生成
-        let ogpImageUrl = null;
-
-        if (work.thumb) {
-          const generatedOgp = generateOGPImageUrl(work.thumb);
-          if (generatedOgp) {
-            ogpImageUrl = generatedOgp;
-          }
-        }
-
-        if (!ogpImageUrl) {
-          ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/v1770820480/ogp_blank_ghjrxq.png';
-        }
-
         if (work.media && Array.isArray(work.media)) {
           work.media.forEach((mediaItem, index) => {
             const mediaHTML = this.generateMediaHTML(mediaItem, index === 0, work.title);
@@ -211,8 +209,6 @@ class SiteBuilder {
         html = html.replace('{{CUSTOM_SCRIPTS}}', () => custom
           ? custom.scripts.map(url => `<script defer src="${url}"></script>`).join('\n') : '');
 
-        // OGPメタデータを置換
-        html = html.replaceAll('{{OGP_IMAGE_URL}}', () => urlAttribute(ogpImageUrl));
 
         fs.writeFileSync(
           path.join(worksDir, `${work.id}.html`),
@@ -269,8 +265,6 @@ class SiteBuilder {
 ${serializeJson(processedWorks)}
 </script>`;
 
-    // OGP画像の生成
-const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_1200,h_630,b_white/l_slvgallo_txf9dz,w_600/fl_layer_apply,g_center/f_auto,q_auto/v1770820480/ogp_blank_ghjrxq.png';
 
     let worksGrid = '';
     works.slice(0, 16).forEach((work, index) => {
@@ -295,7 +289,9 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
     let html = indexTemplate.replace('{{WORKS_GRID}}', () => worksGrid);
 
     // OGPメタデータを置換
-    html = html.replaceAll('{{OGP_IMAGE_URL}}', () => urlAttribute(ogpImageUrl));
+    html = html.replace('{{METADATA}}', () => metadata({
+      title: 'slvgallo', description: 'Online Portfolio by slvgallo', image: siteImage
+    }, '/'));
 
     // 埋め込みデータを置換
     html = html.replace('{{WORKS_DATA}}', () => worksDataScript);
@@ -319,10 +315,10 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
       'utf8'
     );
 
-    // OGP画像の生成
-    const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_1200,h_630,b_white/l_slvgallo_txf9dz,w_600/fl_layer_apply,g_center/f_auto,q_auto/v1770820480/ogp_blank_ghjrxq.png';
 
-    let html = profileTemplate.replaceAll('{{OGP_IMAGE_URL}}', () => urlAttribute(ogpImageUrl));
+    let html = profileTemplate.replace('{{METADATA}}', () => metadata({
+      title: 'Profile', description: 'Profile - slvgallo', image: siteImage
+    }, '/profile.html'));
 
     fs.writeFileSync(
       path.join(this.config.distDir, 'profile.html'),
@@ -503,11 +499,17 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
       }
 
       // 生成
+      this.appMetadata.clear();
       this.generateWorkPages(works);
       this.generateIndexPage(works);
       this.generateProfilePage();
       this.generateSitemap(works);
       this.copyAssets();
+      for (const [file, tags] of this.appMetadata) {
+        const target = path.join(this.config.distDir, file);
+        const app = fs.readFileSync(target, 'utf8');
+        fs.writeFileSync(target, applyAppMetadata(app, tags, file));
+      }
       const checked = checkLinks(staging);
       console.log(`   ✓ Checked ${checked.references} local references in ${checked.pages} HTML files`);
 
