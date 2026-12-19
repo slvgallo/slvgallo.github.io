@@ -436,6 +436,10 @@
       }
       const TAIL = 5; // seconds the reverb and delay tails ring after the last clip
       const TIMER_SRC = 'let t=0;onmessage=e=>{clearInterval(t);if(e.data>0)t=setInterval(()=>postMessage(0),e.data)}';
+      const LOOKAHEAD = 0.32; // seconds of scheduled audio
+      const mobile = navigator.userAgentData?.mobile ||
+          /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const MASTER_GAIN = 10 ** (3 / 20);
       let wakeLock;
       let wakeRequest = 0;
@@ -545,6 +549,8 @@
           state = 'BEFORE START';
           interrupted = false;
           timer = 0;
+          backgroundWatch = 0;
+          lastTick = 0;
           fxTimer = 0;
           k = 0;
           origin = 0;
@@ -660,6 +666,11 @@
                   } finally {
                       URL.revokeObjectURL(url);
                   }
+                  this.worker.onerror = () => {
+                      this.worker?.terminate();
+                      this.worker = null;
+                      if (this.state === 'PERFORMING') interruptPlayback(true);
+                  };
                   this.worker.onmessage = () => {
                       if (this.state === 'PERFORMING')
                           this.tick();
@@ -682,7 +693,30 @@
               else
                   this.timer = window.setInterval(() => this.tick(), 25);
           }
+          watchBackground() {
+              if (this.backgroundWatch || this.state !== 'PERFORMING') return;
+              if (mobile || !this.worker || this.ctx.state !== 'running') {
+                  interruptPlayback(true);
+                  return;
+              }
+              // A delayed main-thread timer must not be mistaken for a delayed Worker.
+              this.backgroundWatch = window.setInterval(() => this.checkBackground(), 100);
+              this.checkBackground();
+          }
+          checkBackground() {
+              if (this.backgroundWatch && (this.ctx.state !== 'running' ||
+                  performance.now() - this.lastTick >= LOOKAHEAD * 1000)) {
+                  interruptPlayback(true);
+                  return false;
+              }
+              return true;
+          }
+          stopBackgroundWatch() {
+              clearInterval(this.backgroundWatch);
+              this.backgroundWatch = 0;
+          }
           stopTimer() {
+              this.stopBackgroundWatch();
               if (this.worker)
                   this.worker.postMessage(0);
               else
@@ -734,7 +768,7 @@
               gain.value = 0;
               gain.setValueAtTime(0, this.ctx.currentTime);
               await this.ctx.resume();
-              if (this.interrupted || document.hidden || this.ctx.state !== 'running') {
+              if (this.interrupted || (document.hidden && (mobile || !this.worker)) || this.ctx.state !== 'running') {
                   await this.ctx.suspend();
                   return;
               }
@@ -755,6 +789,7 @@
               void keepScreenOn();
               this.startTimer();
               this.tick();
+              if (document.hidden) this.watchBackground();
           }
           async pause(immediate = false) {
               if (this.state !== 'PERFORMING') return;
@@ -780,10 +815,17 @@
               }
           }
           tick() {
-              if (this.state !== 'PERFORMING') return;
+              if (this.state !== 'PERFORMING' || !this.checkBackground()) return;
+              if (this.ctx.state !== 'running') {
+                  interruptPlayback(true);
+                  return;
+              }
+              this.lastTick = performance.now();
               const sr = this.ctx.sampleRate, now = this.now;
               this.advanceAuto(now);
               this.score.advance(now);
+              // Drain completed clips without touching either canvas while hidden.
+              if (document.hidden) updateWaveform(false);
               if (this.score.complete) {
                   this.state = 'COMPLETED';
                   this.stopTimer();
@@ -797,7 +839,7 @@
               // After a stall, re-enter on the step grid instead of at an arbitrary offset.
               if (this.at(this.k) < now && more())
                   this.k = Math.ceil((now + Math.ceil(0.04 * sr) - this.origin) / this.step);
-              while (this.at(this.k) < now + 0.32 * sr && more()) {
+              while (this.at(this.k) < now + LOOKAHEAD * sr && more()) {
                   const time = this.at(this.k);
                   // Look ahead at the next voice ending without advancing playback history.
                   const active = this.score.pending.filter(c => c.k1 > this.k);
@@ -863,6 +905,7 @@
       const BLOCK = 256;
       const queue = new Map();
       function layout(force = false) {
+          if (document.hidden) return;
           const ratio = devicePixelRatio || 1;
           const r = cv.getBoundingClientRect();
           const pixelWidth = Math.round(r.width * ratio);
@@ -885,7 +928,7 @@
       }
       let layoutRequest = 0;
       function requestLayout() {
-          if (layoutRequest)
+          if (document.hidden || layoutRequest)
               return;
           layoutRequest = requestAnimationFrame(() => {
               layoutRequest = 0;
@@ -976,15 +1019,11 @@
       const pad = (v) => String(v).padStart(2, '0');
       let frameRequest = 0;
       function requestFrame() {
-          if (!frameRequest && engine.lanes.length)
+          if (!document.hidden && !frameRequest && engine.lanes.length)
               frameRequest = requestAnimationFrame(frame);
       }
-      function frame() {
-          frameRequest = 0;
-          if (!engine.lanes.length) return;
+      function updateWaveform(draw) {
           const s = engine.score;
-          if (engine.state === 'PERFORMING')
-              engine.advanceAuto(engine.now);
           for (const clip of s.history)
               queue.set(clip, 0);
           s.history.length = 0;
@@ -995,12 +1034,20 @@
                   for (let i = a; i < b; i++)
                       bits[i >>> 3] |= 1 << (i & 7);
                   refreshPeaks(clip.lane, a, b);
-                  paint(clip.lane, a, b);
+                  if (draw) paint(clip.lane, a, b);
                   queue.set(clip, clip.played);
               }
               if (clip.played === clip.hi - clip.lo)
                   queue.delete(clip);
           }
+      }
+      function frame() {
+          frameRequest = 0;
+          if (document.hidden || !engine.lanes.length) return;
+          const s = engine.score;
+          if (engine.state === 'PERFORMING')
+              engine.advanceAuto(engine.now);
+          updateWaveform(true);
           g.clearRect(0, 0, cv.width, cv.height);
           if (ink.width && ink.height) {
               g.globalAlpha = NORMAL_ALPHA;
@@ -1086,8 +1133,8 @@
               busy = false;
               controls();
               if (engine.state !== 'BEFORE START') requestFrame();
-              if (engine.state === 'PERFORMING' && (document.hidden || engine.ctx.state !== 'running'))
-                  interruptPlayback();
+              if (engine.state === 'PERFORMING' && (engine.interrupted || engine.ctx.state !== 'running'))
+                  interruptPlayback(true);
           }
       }
       const fullscreen = $('fullscreen');
@@ -1153,7 +1200,26 @@
           }
       }
       document.addEventListener('visibilitychange', () => {
-          if (document.hidden) interruptPlayback();
+          if (document.hidden) {
+              cancelAnimationFrame(frameRequest);
+              cancelAnimationFrame(layoutRequest);
+              frameRequest = layoutRequest = 0;
+              if (mobile) interruptPlayback();
+              else {
+                  releaseScreen();
+                  engine.watchBackground();
+              }
+              return;
+          }
+          // Check the last heartbeat before accepting queued ticks after a freeze.
+          engine.checkBackground();
+          engine.stopBackgroundWatch();
+          if (engine.state === 'PERFORMING') {
+              engine.tick();
+              if (engine.state === 'PERFORMING') void keepScreenOn();
+          }
+          layout(true);
+          requestFrame();
       });
       window.addEventListener('pagehide', () => interruptPlayback(true));
       document.addEventListener('freeze', () => interruptPlayback(true));
