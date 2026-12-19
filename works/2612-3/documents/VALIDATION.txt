@@ -64,8 +64,10 @@ measurement of physical onset or audiovisual latency was made.
 
 4. TEST ENVIRONMENT
 
-macOS 26.6.2 arm64; Node 24.18.0; Python 3.9 with mpmath 1.4.1.
-Chrome 159.0.8154.58, Edge 138.0.3351.65 and Firefox 140.0.2.
+macOS (ARM64)
+Node.js 24
+Python 3.9 / mpmath 1.4.1
+Chrome 159 / Edge 138 / Firefox 140
 Tested base commit 264ec593d4af6df73e9606de0946fb173f375174 plus working-tree
 changes. The detailed record identifies the tested files by SHA-256.
 Release editing changed description.html and its panel content selector.

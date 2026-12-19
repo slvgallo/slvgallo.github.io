@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>DEDUPE</title>
+    <script>
+      if (window.self !== window.top) document.documentElement.classList.add('embedded');
+    </script>
+    <style>
+      :root {
+        --bg: #111;
+        --text: #eee;
+        --muted: #888;
+        --inactive: #666;
+        --line: #333;
+        --font: YakuHanJP, "Noto Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+        --heading: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        --space: clamp(10px, 2vw, 28px);
+        --control: 13px;
+        --value: 13px;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body { overflow: hidden; touch-action: pan-x pan-y; }
+      /* Let scroll gestures over the embedded player reach the work page. */
+      html:not(.embedded), html:not(.embedded) body { overscroll-behavior: none; }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        background: var(--bg);
+        color: var(--text);
+        font: var(--value)/1.35 var(--font);
+        letter-spacing: .025em;
+        font-variant-numeric: tabular-nums;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      header, footer, footer div { display: flex; align-items: center; justify-content: space-between; }
+      header, footer { padding: 15px var(--space); }
+      body > header { padding-top: var(--space); }
+      h1 { font: 700 2em/1.35 var(--heading); letter-spacing: -.025em; margin: 0; }
+      /* Align the visible edge of the initial D with the waveform. */
+      #title { margin-inline-start: -2.8px; }
+      button, input {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        margin: 0;
+      }
+      button { font-size: var(--control); min-height: 40px; cursor: pointer; }
+      button:disabled { color: var(--inactive); }
+      #play[data-complete] { color: var(--text); }
+      :focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+      main { position: relative; min-width: 0; margin-inline: var(--space); }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+      body:has(#play:enabled) canvas { cursor: pointer; }
+      #loading {
+        position: absolute; inset: 0; display: grid; place-content: center;
+        text-align: center; gap: 12px;
+      }
+      #message { white-space: pre-line; line-height: 2; font-size: var(--control); }
+      #progress { width: min(220px, 68vw); height: 1px; background: var(--line); }
+      #progress div { height: 100%; background: var(--text); width: 0; }
+      #info {
+        width: min(42rem, calc(100% - 24px));
+        max-height: 85dvh;
+        padding: 0 1rem 1rem;
+        color: var(--text);
+        background: rgb(17 17 17 / 92%);
+        border: 1px solid var(--text);
+        overflow: auto;
+      }
+      #info::backdrop { background: rgb(0 0 0 / 24%); }
+      #info header { gap: 1em; padding: .75rem 0; }
+      #info header button { min-width: 40px; font-size: 20px; line-height: 1; }
+      #infoText { font: 15px/1.65 var(--font); letter-spacing: normal; overflow-wrap: anywhere; }
+      #infoText h2 { font: 400 1.5em/1.3 var(--heading); }
+      #infoText p { margin: 0 0 .85em; }
+      .information-logo { display: block; width: 44px; margin: 3rem auto 1rem; }
+      .information-logo img { display: block; width: 100%; height: auto; }
+      #info { overscroll-behavior: contain; touch-action: pan-y; }
+      footer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; font-size: var(--control); }
+      footer button { font-size: inherit; }
+      #play { display: grid; align-content: center; text-align: left; }
+      #play > span { grid-area: 1 / 1; }
+      .play-width { visibility: hidden; }
+      footer div { grid-area: 1 / 1; justify-content: start; }
+      footer div:last-child { grid-area: 1 / 3; justify-content: end; gap: 12px; }
+      #status { grid-area: 1 / 2; justify-self: center; white-space: nowrap; }
+      /* Match COMMON CYCLE's visible gap with DEDUPE's right-aligned icon. */
+      body > header > div { display: flex; align-items: center; gap: 3.5px; }
+      @media (max-width: 350px) { body > header > div { gap: .5px; } }
+      header label { display: flex; gap: 8px; align-items: center; font-size: 11px; }
+      header #vol { width: 100px; height: 38px; }
+      #fullscreen { width: 32px; display: grid; justify-items: end; align-items: center; }
+      #fullscreen svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: square;
+      }
+      input[type=range] { width: 100%; height: 24px; appearance: none; cursor: pointer; }
+      input::-webkit-slider-runnable-track { height: 1px; background: var(--inactive); }
+      input::-webkit-slider-thumb { appearance: none; width: 2px; height: 13px; margin-top: -6px; background: var(--text); }
+      input::-moz-range-track { height: 1px; background: var(--inactive); }
+      input::-moz-range-thumb { width: 2px; height: 13px; border: none; border-radius: 0; background: var(--text); }
+      #vol::-webkit-slider-runnable-track { height: 2px; }
+      #vol::-webkit-slider-thumb { margin-top: -5.5px; }
+      #vol::-moz-range-track { height: 2px; }
+      @media (max-width: 650px) {
+        footer { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
+        footer div, footer div:last-child { flex-wrap: wrap; gap: 0 8px; }
+        footer div:last-child { grid-area: 2 / 2; }
+        footer div:first-child { grid-area: 2 / 1; }
+        #status { grid-area: 1 / 1 / 2 / -1; }
+      }
+      @media (max-width: 290px) { body > header { padding-top: 8px; } }
+      @media (max-width: 480px) {
+        #infoText { font-size: 14px; }
+        header #vol { width: clamp(44px, 100vw - 305px, 90px); }
+        header label { gap: 5px; }
+        header { flex-wrap: wrap; }
+        header div { margin-left: auto; }
+      }
+      @media (max-width: 650px), (max-width: 940px) and (hover: none) and (pointer: coarse) {
+        header #vol { height: 44px; touch-action: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="title">DEDUPE</h1>
+      <div>
+        <label for="vol">VOLUME<input id="vol" type="range" min="0" max="100" value="100"></label>
+        <button id="fullscreen" hidden>
+          <svg viewBox="-2.15 0 24 24" aria-hidden="true"><path/></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <canvas id="cv"></canvas>
+      <div id="loading">
+        <div id="message" role="status"></div>
+        <div id="progress" aria-hidden="true"><div></div></div>
+        <button id="retry" hidden>RETRY</button>
+      </div>
+    </main>
+    <footer>
+      <div>
+        <button id="play" type="button" aria-keyshortcuts="Space" disabled>
+          <span id="playLabel">PLAY</span><span class="play-width" aria-hidden="true">PAUSE</span>
+        </button>
+      </div>
+      <span id="status" hidden></span>
+      <div>
+        <button id="infoToggle" type="button" aria-haspopup="dialog" aria-controls="info">INFORMATION</button>
+      </div>
+    </footer>
+    <dialog id="info" lang="en" aria-labelledby="infoTitle">
+      <header>
+        <h1 id="infoTitle">DEDUPE</h1>
+        <form method="dialog"><button type="submit" autofocus aria-label="Close information">×</button></form>
+      </header>
+      <div id="infoText">
+        <p>Audiovisual Composition</p>
+        <p>16 SOURCES<br>32 CHANNELS<br>130 BPM<br>8/8 TIME SIGNATURE</p>
+        <h2>STATEMENT</h2>
+        <p>DEDUPE refers to data deduplication. This work treats both human creation and AI generation as processes of replicating and recombining existing information.</p>
+        <p>A short piece of music was composed and used as the basis for sixteen AI-generated tracks with different instrumentation and musical styles. Rather than detecting actual acoustic similarities, the work assumes that all sixteen tracks are redundant copies of existing information and simulates the process of their removal through performance.</p>
+        <p>The program works with thirty-two channels of audio data derived from the left and right channels of the sixteen stereo tracks. Fragments from these channels are selected and recombined probabilistically. Each sample is played only once, and the corresponding portions of the waveforms are progressively erased. The performance ends once every sample has been played.</p>
+      </div>
+      <a class="information-logo" href="/works/2612-4.html" target="_top" aria-label="DEDUPE project page">
+        <img src="https://res.cloudinary.com/ddwxt9vnm/image/upload/e_negate,f_png,w_176/v1770835387/slv_dvvrdo.svg" alt="slvgallo">
+      </a>
+    </dialog>
+    <script type="module">
+      // Playback engine
+      const BPM = 130, BEAT = 60 / BPM, BAR = BEAT * 4, STEP = BEAT / 4;
+      const ROOMS = [0.7, 1.8, 3.2];
+      const ECHO_BEATS = [0.25, 0.5, 0.75, 1];
+      const rngOf = (s) => {
+          let a = s >>> 0;
+          return () => {
+              a = (a + 0x6d2b79f5) >>> 0;
+              let t = a;
+              t = Math.imul(t ^ (t >>> 15), t | 1);
+              t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+              return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+      };
+      // AUTO PILOT settings. Centroids are [first %, second %, weight].
+      const autoConfig = {
+          rampBars: {
+              density: [0.5, 4], variation: [0.5, 4], lock: [0.25, 2], stereo: [0.5, 4],
+              reverse: [0.25, 2], pulse: [0.25, 2], reverb: [0.5, 4], delay: [0.5, 4],
+              xf: [0.25, 1], pan: [0.5, 4],
+          },
+          groups: [
+              { ids: ['density', 'variation'], centers: [[15,10,10], [15,85,10], [40,15,15], [40,50,20],
+                  [40,90,15], [85,15,10], [85,50,10], [85,90,10]],
+                  centerBars: [4,8,16], driftBars: [1,2,4], radius: 15, maxStep: 5 },
+              { ids: ['lock', 'stereo'], centers: [[100,0,15], [100,50,20], [100,100,20],
+                  [50,50,20], [0,0,10], [0,100,15]],
+                  centerBars: [2,4,8,16], driftBars: [1,2], radius: 15, maxStep: 5 },
+              { ids: ['reverse', 'pulse'], centers: [[0,0,35], [25,0,20], [0,65,15], [50,30,15],
+                  [100,0,10], [80,90,5]],
+                  centerBars: [1,2,4,8], driftBars: [1], radius: 10, maxStep: 4, keepZero: true },
+              { ids: ['reverb', 'delay'], centers: [[0,0,45], [20,0,15], [0,30,15], [30,30,10],
+                  [80,10,10], [10,90,5]],
+                  centerBars: [4,8,16], driftBars: [1,2,4], radius: 10, maxStep: 4, keepZero: true },
+          ],
+          modulation: {
+              base: { xf: 1, pan: 0.75 },
+              checkBars: 4,
+              chance: 0.1,
+              durationBars: [1,2,4,8],
+              cooldownBars: 4,
+              rampFraction: 0.5,
+              // [crossfade range in ms, pan range in percent (null uses the base), weight]
+              events: [
+                  [[5,15], null, 30], // SOFT
+                  [[20,50], null, 15], // BLEND
+                  [[1,1], [80,100], 40], // PAN MODULATION
+                  [[5,30], [60,100], 15], // COMBINED
+              ],
+          },
+      };
+      const defaults = {
+          density: 0.35,
+          variation: 0.5,
+          lock: 0.9,
+          stereo: 0.75,
+          reverse: 0.1,
+          pulse: 0.1,
+          reverb: 0.1,
+          delay: 0.1,
+          ...autoConfig.modulation.base,
+          vol: 1,
+          seed: 1,
+      };
+      function span(c, from, to) {
+          return c.reverse ? [c.hi - to, c.hi - from] : [c.lo + from, c.lo + to];
+      }
+      // All coordinates are integer frames at the context sample rate. Endpoints are exclusive.
+      class Score {
+          rate;
+          rows;
+          remaining;
+          total = 0;
+          consumed = 0;
+          history = [];
+          pending = [];
+          random;
+          constructor(lengths, rate, seed) {
+              this.rate = rate;
+              this.random = rngOf(seed * 7919);
+              this.rows = lengths.map((length) => {
+                  this.total += length;
+                  const cells = [];
+for (let lo = 0, i = 1; lo < length; i++) {
+                      const hi = Math.min(length, Math.round(i * STEP * rate));
+                      cells.push({ lo, hi, state: 'AVAILABLE' });
+                      lo = hi;
+                  }
+                  // A ragged tail (encoder padding, off-grid export) under half a step joins the previous cell.
+                  const tail = cells[cells.length - 1];
+                  if (cells.length > 1 && tail.hi - tail.lo < STEP * rate / 2) {
+                      cells.pop();
+                      cells[cells.length - 1].hi = tail.hi;
+                  }
+                  return cells;
+              });
+              this.remaining = this.rows.map((row) => row.length);
+          }
+          get complete() {
+              return this.total > 0 && this.consumed === this.total && !this.pending.length;
+          }
+          get remainingPercent() {
+              if (!this.consumed)
+                  return '100.00';
+              return this.complete ? '0.00' : Math.max(0.01, 100 * (this.total - this.consumed) / this.total).toFixed(2);
+          }
+          reserve(lanes, cfg, start, beat, active = []) {
+              const rand = this.random;
+              const pick = (n) => Math.floor(rand() * n);
+              const depth = 1 + Math.floor(cfg.density * (2 + rand() * 3));
+              const free = [depth, depth, depth];
+              const busyFiles = new Set();
+              for (const clip of active) {
+                  const lane = lanes[clip.lane];
+                  free[lane.side]--;
+                  busyFiles.add(lane.file);
+              }
+              const pool = this.remaining.flatMap((n, i) =>
+                  n && !busyFiles.has(lanes[i].file) ? [i] : []);
+              const result = [];
+              const select = (lane, lead) => {
+                  const row = this.rows[lane];
+                  // Only linked stereo partners share a phrase length.
+                  const limit = lead ? lead.cells.length :
+                      1 << Math.max(0, Math.min(6, Math.round((1 - cfg.variation) * 6 + rand() * 2 - 1)));
+                  const reverse = rand() < cfg.reverse;
+                  // Linked heads share the source interval, but can traverse it in opposite directions.
+                  const anchor = lead && (reverse === lead.reverse ? lead.cells[0] : lead.cells.at(-1));
+                  let index = anchor ? row.findIndex((c) => c.lo === anchor.lo && c.state === 'AVAILABLE') : -1;
+                  if (index < 0) {
+                      // Prefer the same position within a bar, falling back to every remaining cell.
+                      const phase = reverse ? 15 - (beat % 16) : beat % 16;
+                      const choices = [];
+                      if (cfg.lock === 1 || (cfg.lock > 0 && rand() < cfg.lock)) {
+                          for (let i = phase; i < row.length; i += 16)
+                              if (row[i].state === 'AVAILABLE')
+                                  choices.push(i);
+                      }
+                      if (!choices.length)
+                          row.forEach((c, i) => {
+                              if (c.state === 'AVAILABLE')
+                                  choices.push(i);
+                          });
+                      index = choices[pick(choices.length)];
+                  }
+                  const cells = [];
+                  for (let i = index; cells.length < limit && row[i]?.state === 'AVAILABLE'; i += reverse ? -1 : 1) {
+                      row[i].state = 'RESERVED';
+                      cells.push(row[i]);
+                  }
+                  this.remaining[lane] -= cells.length;
+                  const first = cells[0], last = cells[cells.length - 1];
+                  const clip = {
+                      lane,
+                      lo: Math.min(first.lo, last.lo),
+                      hi: Math.max(first.hi, last.hi),
+                      reverse,
+                      start,
+                      k1: beat + cells.length,
+                      played: 0,
+                      cells,
+                  };
+                  result.push(clip);
+                  this.pending.push(clip);
+                  this.history.push(clip);
+              };
+              const sides = [0, 1, 2].map(side => pool.filter(i => lanes[i].side === side));
+              const firstSide = sides[0].length && sides[1].length && rand() < 0.5 ? 1 : 0;
+              const first = sides[firstSide], other = sides[1 - firstSide];
+              const take = (options, count) => {
+                  for (let k = 0; k < count && options.length; k++)
+                      select(options.splice(pick(options.length), 1)[0]);
+              };
+              take(first, free[firstSide]);
+              const leads = result.slice();
+              let slots = free[1 - firstSide];
+              for (const lead of leads) {
+                  const pair = other.findIndex(i => lanes[i].file === lanes[lead.lane].file);
+                  if (pair < 0)
+                      continue;
+                  // Exclude the partner from random picks even when it is the only option.
+                  const [partner] = other.splice(pair, 1);
+                  if (slots > 0 && rand() >= cfg.stereo) {
+                      select(partner, lead);
+                      slots--;
+                  }
+              }
+              take(other, slots);
+              take(sides[2], free[2]);
+              return result;
+          }
+          advance(now) {
+              this.pending = this.pending.filter((c) => {
+                  if (now < c.start)
+                      return true;
+                  const count = Math.min(c.hi - c.lo, now - c.start);
+                  this.consumed += count - c.played;
+                  c.played = count;
+                  for (const cell of c.cells) {
+                      const offset = c.reverse ? c.hi - cell.hi : cell.lo - c.lo;
+                      if (count >= offset)
+                          cell.state = count >= offset + cell.hi - cell.lo ? 'CONSUMED' : 'PLAYING';
+                  }
+                  return count < c.hi - c.lo;
+              });
+          }
+      }
+      const automated = autoConfig.groups.flatMap(group => group.ids).concat(Object.keys(autoConfig.modulation.base));
+      const STEPS_PER_BAR = BAR / STEP;
+      const choose = (items, random) => items[Math.floor(random() * items.length)];
+      function weighted(items, random) {
+          let choice = random() * items.reduce((sum, item) => sum + item[2], 0);
+          return items.find(item => (choice -= item[2]) < 0);
+      }
+      function* centroidChanges(group, firstBar, random) {
+          let bar = firstBar;
+          let center = null;
+          let previous = null;
+          while (true) {
+              const next = weighted(group.centers, random);
+              if (next !== center) previous = null;
+              center = next;
+              const nextCenter = bar + choose(group.centerBars, random);
+              while (bar < nextCenter) {
+                  const values = group.ids.map((_, i) => {
+                      if (group.keepZero && center[i] === 0) return 0;
+                      // Average three uniform draws to favor the center while keeping a hard bound.
+                      const offset = group.radius * (2 * (random() + random() + random()) / 3 - 1);
+                      const target = Math.max(0, Math.min(100, Math.round(center[i] + offset)));
+                      if (!previous) return target;
+                      return previous[i] + Math.max(-group.maxStep, Math.min(group.maxStep, target - previous[i]));
+                  });
+                  previous = values;
+                  yield { bar, values: Object.fromEntries(group.ids.map((id, i) => [id, values[i] / 100])) };
+                  bar += choose(group.driftBars, random);
+              }
+              bar = nextCenter;
+          }
+      }
+      function* modulationChanges(settings, firstBar, random, drawDuration) {
+          const { base, checkBars, chance, durationBars, cooldownBars, rampFraction, events } = settings;
+          const inRange = ([min, max]) => min + Math.floor(random() * (max - min + 1));
+          let bar = firstBar;
+          yield { bar, values: base };
+          bar += checkBars;
+          while (true) {
+              if (random() < chance) {
+                  const [xf, pan] = weighted(events, random);
+                  const duration = choose(durationBars, random);
+                  const end = bar + duration;
+                  const values = { xf: inRange(xf), pan: pan ? inRange(pan) / 100 : base.pan };
+                  const limitBars = duration * rampFraction;
+                  yield { bar, values, limitBars };
+                  const durations = Object.fromEntries(Object.keys(base).map(id => [id,
+                      values[id] === base[id] ? 0 : drawDuration(id, limitBars)]));
+                  yield { bar: end, values: base, durations };
+                  const returned = end + Math.max(...Object.values(durations));
+                  bar += Math.ceil((returned + cooldownBars - bar) / checkBars) * checkBars;
+              } else {
+                  // Keep the lookahead bounded even when a long run of checks finds no event.
+                  yield { bar, values: {} };
+                  bar += checkBars;
+              }
+          }
+      }
+      function autoRampAt(ramp, time) {
+          if (time <= ramp.time) return ramp.start;
+          if (time >= ramp.time + ramp.duration) return ramp.target;
+          const t = (time - ramp.time) / ramp.duration;
+          const smooth = t * t * (3 - 2 * t);
+          return ramp.start + (ramp.target - ramp.start) * smooth;
+      }
+      const TAIL = 5; // seconds the reverb and delay tails ring after the last clip
+      const TIMER_SRC = 'let t=0;onmessage=e=>{clearInterval(t);if(e.data>0)t=setInterval(()=>postMessage(0),e.data)}';
+      class Engine {
+          autoTracks = [];
+          startAuto() {
+              this.autoTracks = [];
+              if (!this.origin || this.state === 'COMPLETED') return;
+              const now = this.now;
+              let firstBar = Math.max(0, Math.floor((now - this.origin) / (STEPS_PER_BAR * this.step)));
+              if (this.at(firstBar * STEPS_PER_BAR) <= now) firstBar++;
+              const randomFor = index => rngOf(Math.imul(this.cfg.seed, 65537) ^ Math.imul(index + 1, 0x9e3779b9));
+              const durationRandom = Object.fromEntries(automated.map((id, i) => [id, randomFor(i + 5)]));
+              const drawDuration = (id, limit) => {
+                  const [min, max] = autoConfig.rampBars[id];
+                  const upper = Math.min(max, limit);
+                  const lower = Math.min(min, upper);
+                  return lower + (upper - lower) * durationRandom[id]();
+              };
+              const streams = autoConfig.groups.map((group, i) => centroidChanges(group, firstBar, randomFor(i)));
+              streams.push(modulationChanges(autoConfig.modulation, firstBar, randomFor(streams.length), drawDuration));
+              this.autoTracks = streams.map(events => {
+                  const track = { events, drawDuration, ramps: {}, upcoming: events.next().value };
+                  this.planAutoRamp(track);
+                  return track;
+              });
+          }
+          planAutoRamp(track) {
+              const { bar, values, limitBars, durations } = track.upcoming;
+              track.upcoming = track.events.next().value;
+              const time = this.at(bar * STEPS_PER_BAR);
+              const maxBars = Math.min(track.upcoming.bar - bar, limitBars ?? Infinity);
+              const ramps = { ...track.ramps };
+              for (const [id, target] of Object.entries(values)) {
+                  const start = ramps[id] ? autoRampAt(ramps[id], time) : this.cfg[id];
+                  const bars = durations?.[id] ?? track.drawDuration(id, maxBars);
+                  ramps[id] = { start, target, time, duration: bars * STEPS_PER_BAR * this.step };
+              }
+              track.next = { bar, time, ramps };
+          }
+          advanceAuto(now) {
+              if (!this.autoTracks.length) return;
+              if (!this.score.remaining.some(Boolean)) now = Math.min(now, this.end);
+              for (const track of this.autoTracks) {
+                  while (track.next.time <= now) {
+                      track.ramps = track.next.ramps;
+                      this.planAutoRamp(track);
+                  }
+                  for (const [id, ramp] of Object.entries(track.ramps)) {
+                      const value = autoRampAt(ramp, now);
+                      if (this.cfg[id] === value) continue;
+                      this.cfg[id] = value;
+                      if (id === 'pan' && (Math.abs(value - this.appliedPan) >= 0.001 || value === ramp.target))
+                          this.applyPan(value);
+                  }
+              }
+          }
+          settingsAt(time) {
+              if (!this.autoTracks.length) return this.cfg;
+              const cfg = { ...this.cfg };
+              // Look ahead across at most one boundary per group within the scheduling horizon.
+              for (const track of this.autoTracks) {
+                  const ramps = time < track.next.time ? track.ramps : track.next.ramps;
+                  for (const [id, ramp] of Object.entries(ramps))
+                      cfg[id] = autoRampAt(ramp, time);
+              }
+              return cfg;
+          }
+          appliedPan = defaults.pan;
+          applyPan(value) {
+              this.appliedPan = value;
+              for (const [node, direction] of this.panners)
+                  node.pan.setTargetAtTime(direction * value, this.ctx.currentTime, 0.01);
+          }
+          worker = null;
+          ctx = new AudioContext();
+          master = this.ctx.createGain();
+          limiter = this.ctx.createDynamicsCompressor();
+          lanes = [];
+          cfg = { ...defaults };
+          score = new Score([], this.ctx.sampleRate, 1);
+          state = 'BEFORE START';
+          timer = 0;
+          fxTimer = 0;
+          k = 0;
+          origin = 0;
+          end = 0;
+          voices = new Map();
+          panners = new Map();
+          effects = null;
+          effectsRandom = rngOf(1);
+          startEffects() {
+              const ctx = this.ctx, noise = rngOf(130), output = ctx.createGain();
+              output.connect(this.master);
+              const rooms = ROOMS.map(seconds => {
+                  const room = ctx.createConvolver();
+                  const ir = ctx.createBuffer(2, Math.round(ctx.sampleRate * seconds), ctx.sampleRate);
+                  for (let ch = 0; ch < 2; ch++) {
+                      const data = ir.getChannelData(ch);
+                      for (let i = 0; i < data.length; i++)
+                          data[i] = (2 * noise() - 1) * (1 - i / data.length) ** 3;
+                  }
+                  room.buffer = ir;
+                  room.connect(output);
+                  return room;
+              });
+              const echoes = ECHO_BEATS.flatMap(beats => [0.22, 0.45].map(amount => {
+                  const echo = ctx.createDelay(), feedback = ctx.createGain(), tail = ctx.createGain();
+                  echo.delayTime.value = BEAT * beats;
+                  feedback.gain.value = amount;
+                  tail.gain.value = amount > 0.3 ? 0.22 : 0.32;
+                  echo.connect(feedback);
+                  feedback.connect(echo);
+                  echo.connect(output);
+                  echo.connect(tail);
+                  const index = ECHO_BEATS.indexOf(beats) * 2 + Number(amount > 0.3);
+                  tail.connect(rooms[index % rooms.length]);
+                  return { echo, feedback, tail };
+              }));
+              this.effects = { output, rooms, echoes };
+          }
+          stopEffects() {
+              clearTimeout(this.fxTimer);
+              if (!this.effects)
+                  return;
+              const { output, rooms, echoes } = this.effects;
+              output.disconnect();
+              rooms.forEach(room => room.disconnect());
+              for (const { echo, feedback, tail } of echoes) {
+                  echo.disconnect();
+                  feedback.disconnect();
+                  tail.disconnect();
+              }
+              this.effects = null;
+          }
+          applyEffects(g, start, end, cfg, side) {
+              // One seed per head keeps its preset choices independent of other heads.
+              const rand = rngOf(Math.floor(this.effectsRandom() * 4294967296)), ctx = this.ctx;
+              const pulse = rand() < cfg.pulse;
+              const reverb = rand() < cfg.reverb;
+              const delay = rand() < cfg.delay;
+              const nodes = [];
+              let signal = g;
+              if (pulse) {
+                  const gate = ctx.createGain();
+                  const periods = [1, 2, 2, 4];
+                  const period = STEP * periods[Math.floor(rand() * periods.length)];
+                  const floor = 0.15 + rand() * 0.3, duty = 0.3 + rand() * 0.45;
+                  for (let t = start; t < end; t += period) {
+                      gate.gain.setValueAtTime(floor, t);
+                      gate.gain.linearRampToValueAtTime(1, t + 0.004);
+                      gate.gain.setValueAtTime(1, t + duty * period);
+                      gate.gain.linearRampToValueAtTime(floor, t + duty * period + 0.004);
+                  }
+                  g.connect(gate);
+                  nodes.push(gate);
+                  signal = gate;
+              }
+              // Left and right lanes are mono buffers, so position them explicitly.
+              const pan = ctx.createStereoPanner();
+              const direction = [-1, 1, 0][side];
+              pan.pan.value = direction * cfg.pan;
+              this.panners.set(pan, direction);
+              signal.connect(pan);
+              nodes.push(pan);
+              signal = pan;
+              signal.connect(this.master);
+              const sendTo = (returns, min, max) => {
+                  const destination = returns[Math.floor(rand() * returns.length)];
+                  const send = ctx.createGain();
+                  send.gain.value = min + rand() * (max - min);
+                  signal.connect(send);
+                  send.connect(destination);
+                  nodes.push(send);
+              };
+              if (reverb)
+                  sendTo(this.effects.rooms, 0.12, 0.52);
+              if (delay)
+                  sendTo(this.effects.echoes.map(({ echo }) => echo), 0.15, 0.55);
+              return nodes;
+          }
+          constructor() {
+              const l = this.limiter;
+              l.threshold.value = -3;
+              l.knee.value = 0;
+              l.ratio.value = 20;
+              l.attack.value = 0.003;
+              l.release.value = 0.12;
+              this.master.connect(l);
+              l.connect(this.ctx.destination);
+              // A worker timer keeps scheduling when the tab is in the background.
+              try {
+                  this.worker = new Worker(URL.createObjectURL(new Blob([TIMER_SRC], { type: 'text/javascript' })));
+                  this.worker.onmessage = () => {
+                      if (this.state === 'PERFORMING')
+                          this.tick();
+                  };
+              }
+              catch {
+                  this.worker = null;
+              }
+          }
+          get step() {
+              return STEP * this.ctx.sampleRate;
+          }
+          // Frame of grid point k, counted in steps from the origin.
+          at(k) {
+              return this.origin + Math.round(k * this.step);
+          }
+          startTimer() {
+              if (this.worker)
+                  this.worker.postMessage(25);
+              else
+                  this.timer = window.setInterval(() => this.tick(), 25);
+          }
+          stopTimer() {
+              if (this.worker)
+                  this.worker.postMessage(0);
+              else
+                  clearInterval(this.timer);
+          }
+          // Let the wet tails ring out, then release the effect graph.
+          finishEffects() {
+              const fx = this.effects;
+              if (!fx)
+                  return;
+              const t = this.ctx.currentTime;
+              fx.output.gain.cancelScheduledValues(t);
+              fx.output.gain.setValueAtTime(1, t);
+              fx.output.gain.setValueAtTime(1, t + TAIL - 1.5);
+              fx.output.gain.linearRampToValueAtTime(0, t + TAIL);
+              clearTimeout(this.fxTimer);
+              this.fxTimer = window.setTimeout(() => {
+                  if (this.effects === fx)
+                      this.stopEffects();
+              }, (TAIL + 0.2) * 1000);
+          }
+          get now() {
+              return Math.round(this.ctx.currentTime * this.ctx.sampleRate);
+          }
+          get elapsed() {
+              return Math.max(0, Math.min(this.now, this.end) - this.origin) / this.ctx.sampleRate;
+          }
+          reset(lanes = this.lanes) {
+              this.stopTimer();
+              for (const [n, release] of this.voices) {
+                  n.stop();
+                  release();
+              }
+              this.voices.clear();
+              this.stopEffects();
+              this.lanes = lanes;
+              this.score = new Score(lanes.map((l) => l.buffer.length), this.ctx.sampleRate, this.cfg.seed);
+              this.k = this.origin = this.end = 0;
+              this.autoTracks = [];
+              this.state = 'BEFORE START';
+          }
+          async play() {
+              if (!this.lanes.length || this.state === 'COMPLETED' || this.state === 'PERFORMING')
+                  return;
+              await this.ctx.resume();
+              if (this.state === 'BEFORE START') {
+                  this.cfg.seed = Math.floor(Math.random() * 2 ** 32);
+                  this.score.random = rngOf(this.cfg.seed * 7919);
+                  this.effectsRandom = rngOf(this.cfg.seed * 104729);
+                  this.startEffects();
+                  this.origin = this.now + Math.round(0.08 * this.ctx.sampleRate);
+                  this.k = 0;
+                  this.startAuto();
+              }
+              this.state = 'PERFORMING';
+              this.master.gain.cancelScheduledValues(0);
+              this.master.gain.value = this.cfg.vol;
+              this.startTimer();
+              this.tick();
+          }
+          async pause() {
+              if (this.state !== 'PERFORMING')
+                  return;
+              // Freeze the rendered sample clock, including partial clips and future reservations.
+              this.stopTimer();
+              await this.ctx.suspend();
+              this.advanceAuto(this.now);
+              this.score.advance(this.now);
+              if (this.score.complete) {
+                  this.state = 'COMPLETED';
+                  await this.ctx.resume();
+                  this.finishEffects();
+              }
+              else
+                  this.state = 'PAUSED';
+          }
+          tick() {
+              const sr = this.ctx.sampleRate, now = this.now;
+              this.advanceAuto(now);
+              this.score.advance(now);
+              if (this.score.complete) {
+                  this.state = 'COMPLETED';
+                  this.stopTimer();
+                  this.finishEffects();
+                  return;
+              }
+              const more = () => this.score.remaining.some(Boolean);
+              // After a stall, re-enter on the step grid instead of at an arbitrary offset.
+              if (this.at(this.k) < now && more())
+                  this.k = Math.ceil((now + Math.ceil(0.04 * sr) - this.origin) / this.step);
+              while (this.at(this.k) < now + 0.32 * sr && more()) {
+                  const time = this.at(this.k);
+                  // Look ahead at the next voice ending without advancing playback history.
+                  const active = this.score.pending.filter(c => c.k1 > this.k);
+                  const cfg = this.settingsAt(time);
+                  const group = this.score.reserve(this.lanes, cfg, time, this.k, active);
+                  for (const c of group) {
+                      this.schedule(c, active.length + group.length, cfg);
+                      this.end = Math.max(this.end, c.start + c.hi - c.lo);
+                  }
+                  // Slots end on the grid, so ragged audio lengths cannot move later clips.
+                  const next = Math.min(...active.concat(group).map(c => c.k1));
+                  this.k = Number.isFinite(next) ? next : this.k + 1;
+              }
+          }
+          schedule(c, count, cfg) {
+              const ctx = this.ctx, sr = ctx.sampleRate, lane = this.lanes[c.lane], size = c.hi - c.lo;
+              const n = ctx.createBufferSource(), g = ctx.createGain();
+              if (c.reverse) {
+                  const buffer = ctx.createBuffer(1, size, sr);
+                  const samples = buffer.getChannelData(0);
+                  lane.buffer.copyFromChannel(samples, 0, c.lo);
+                  samples.reverse();
+                  n.buffer = buffer;
+              } else {
+                  n.buffer = lane.buffer;
+              }
+              n.connect(g);
+              const t = c.start / sr, end = (c.start + size) / sr;
+              const fade = Math.min(cfg.xf / 1000, size / (3 * sr)), level = 0.95 / Math.sqrt(count);
+              g.gain.setValueAtTime(0, t);
+              g.gain.linearRampToValueAtTime(level, t + fade);
+              g.gain.setValueAtTime(level, end - fade);
+              g.gain.linearRampToValueAtTime(0, end);
+              const effectNodes = this.applyEffects(g, t, end, cfg, lane.side);
+              const release = () => {
+                  n.onended = null;
+                  this.voices.delete(n);
+                  n.disconnect();
+                  g.disconnect();
+                  for (const node of effectNodes) {
+                      this.panners.delete(node);
+                      node.disconnect();
+                  }
+              };
+              this.voices.set(n, release);
+              n.onended = release;
+              if (c.reverse)
+                  n.start(t);
+              else
+                  n.start(t, c.lo / sr, size / sr);
+          }
+      }
+
+      // Controls and waveform display
+      const $ = (id) => document.getElementById(id);
+      const engineStarted = performance.now();
+      const engine = new Engine();
+      const engineMs = performance.now() - engineStarted;
+      const cv = $('cv'), g = cv.getContext('2d');
+      $('title').textContent = document.title;
+      const ink = document.createElement('canvas'), pen = ink.getContext('2d');
+      const AMPLITUDE = 2.5, HEIGHT_LIMIT = 0.98;
+      const WHITE = '#fff', NORMAL_ALPHA = (0xbb - 0x11) / (0xff - 0x11);
+      let width = 0, height = 0, dpr = 1;
+      let playedBits = [], peaks = [];
+      const BLOCK = 256;
+      const queue = new Map();
+      function layout(force = false) {
+          const ratio = devicePixelRatio || 1;
+          const r = cv.getBoundingClientRect();
+          const pixelWidth = Math.round(r.width * ratio);
+          const pixelHeight = Math.round(r.height * ratio);
+          const resized = pixelWidth !== cv.width || pixelHeight !== cv.height;
+          if (!force && !resized && ratio === dpr)
+              return;
+          dpr = ratio;
+          if (resized) {
+              if (pixelWidth !== cv.width)
+                  ink.width = cv.width = pixelWidth;
+              if (pixelHeight !== cv.height)
+                  ink.height = cv.height = pixelHeight;
+          } else {
+              pen.clearRect(0, 0, ink.width, ink.height);
+          }
+          width = Math.max(1, cv.width);
+          height = cv.height / Math.max(1, engine.lanes.length);
+          engine.lanes.forEach((l, i) => paint(i, 0, l.buffer.length));
+      }
+      let layoutRequest = 0;
+      function requestLayout() {
+          if (layoutRequest)
+              return;
+          layoutRequest = requestAnimationFrame(() => {
+              layoutRequest = 0;
+              layout();
+          });
+      }
+      new ResizeObserver(requestLayout).observe(cv);
+      function watchPixelRatio() {
+          matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`).addEventListener('change', () => {
+              requestLayout();
+              watchPixelRatio();
+          }, { once: true });
+      }
+      watchPixelRatio();
+      // Recompute whole affected columns, including unplayed samples from adjacent clips.
+      // Peak of every 256-sample block, over samples that have not been played yet.
+      function basePeaks(l) {
+          if (!l.base) {
+              const data = l.data;
+              const n = Math.ceil(l.buffer.length / BLOCK), arr = new Float32Array(n);
+              for (let blk = 0; blk < n; blk++) {
+                  let p = 0;
+                  for (let j = blk * BLOCK, e = Math.min(l.buffer.length, j + BLOCK); j < e; j++) {
+                      const v = Math.abs(data[j]);
+                      if (v > p)
+                          p = v;
+                  }
+                  arr[blk] = p;
+              }
+              l.base = arr;
+          }
+          return l.base;
+      }
+      function refreshPeaks(lane, a, b) {
+          const data = engine.lanes[lane].data, bits = playedBits[lane], arr = peaks[lane];
+          for (let blk = Math.floor(a / BLOCK); blk <= Math.floor((b - 1) / BLOCK); blk++) {
+              let p = -1;
+              for (let j = blk * BLOCK, e = Math.min(data.length, j + BLOCK); j < e; j++)
+                  if (!(bits[j >>> 3] & (1 << (j & 7)))) {
+                      const v = Math.abs(data[j]);
+                      if (v > p)
+                          p = v;
+                  }
+              arr[blk] = p;
+          }
+      }
+      function columnPeak(lane, data, i, next) {
+          const bits = playedBits[lane], arr = peaks[lane];
+          let peak = -1;
+          const scan = (from, to) => {
+              for (let j = from; j < to; j++)
+                  if (!(bits[j >>> 3] & (1 << (j & 7)))) {
+                      const v = Math.abs(data[j]);
+                      if (v > peak)
+                          peak = v;
+                  }
+          };
+          const first = Math.ceil(i / BLOCK), last = Math.floor(next / BLOCK);
+          if (last - first < 1) {
+              scan(i, next);
+              return peak;
+          }
+          scan(i, first * BLOCK);
+          for (let blk = first; blk < last; blk++)
+              if (arr[blk] > peak)
+                  peak = arr[blk];
+          scan(last * BLOCK, next);
+          return peak;
+      }
+      function paint(lane, a, b) {
+          const data = engine.lanes[lane].data;
+          const first = Math.floor(a * width / data.length);
+          const end = data.length < width ? Math.floor(b * width / data.length)
+              : Math.floor((b - 1) * width / data.length) + 1;
+          const top = Math.round(lane * height), bottom = Math.round((lane + 1) * height);
+          if (bottom <= top)
+              return;
+          pen.clearRect(first, top, end - first, bottom - top);
+          pen.fillStyle = WHITE;
+          for (let x = first; x < end;) {
+              const i = Math.ceil(x * data.length / width);
+              const next = Math.ceil((x + 1) * data.length / width);
+              const right = data.length < width ? Math.floor(next * width / data.length) : x + 1;
+              const peak = columnPeak(lane, data, i, next);
+              if (peak >= 0) {
+                  const laneHeight = bottom - top;
+                  const h = Math.max(1, Math.min(Math.floor(laneHeight * HEIGHT_LIMIT),
+                      Math.round(peak * AMPLITUDE * (laneHeight - dpr))));
+                  pen.fillRect(x, Math.round((top + bottom - h) / 2), right - x, h);
+              }
+              x = right;
+          }
+      }
+      const pad = (v) => String(v).padStart(2, '0');
+      function frame() {
+          if (!engine.lanes.length) {
+              requestAnimationFrame(frame);
+              return;
+          }
+          const s = engine.score;
+          if (engine.state === 'PERFORMING')
+              engine.advanceAuto(engine.now);
+          for (const clip of s.history)
+              queue.set(clip, 0);
+          s.history.length = 0;
+          for (const [clip, from] of queue) {
+              if (clip.played > from) {
+                  const [a, b] = span(clip, from, clip.played);
+                  const bits = playedBits[clip.lane];
+                  for (let i = a; i < b; i++)
+                      bits[i >>> 3] |= 1 << (i & 7);
+                  refreshPeaks(clip.lane, a, b);
+                  paint(clip.lane, a, b);
+                  queue.set(clip, clip.played);
+              }
+              if (clip.played === clip.hi - clip.lo)
+                  queue.delete(clip);
+          }
+          g.clearRect(0, 0, cv.width, cv.height);
+          if (ink.width && ink.height) {
+              g.globalAlpha = NORMAL_ALPHA;
+              g.drawImage(ink, 0, 0);
+              g.globalAlpha = 1;
+          }
+          if (engine.state === 'PERFORMING' || engine.state === 'PAUSED') {
+              g.fillStyle = WHITE;
+              const now = engine.now;
+              for (const c of s.pending) {
+                  if (now < c.start || now >= c.start + c.hi - c.lo)
+                      continue;
+                  const top = Math.round(c.lane * height), bottom = Math.round((c.lane + 1) * height);
+                  if (bottom <= top || !ink.width)
+                      continue;
+                  const length = engine.lanes[c.lane].buffer.length;
+                  const played = now - c.start;
+                  const pos = c.reverse ? c.hi - played : c.lo + played;
+                  const [a, b] = span(c, played, c.hi - c.lo);
+                  const x = Math.floor(a * width / length);
+                  const w = Math.ceil(b * width / length) - x;
+                  g.drawImage(ink, x, top, w, bottom - top, x, top, w, bottom - top);
+                  g.fillRect(Math.min(cv.width - dpr, pos * width / length), top, dpr, bottom - top);
+              }
+          }
+          const t = Math.floor(engine.elapsed);
+          const status = pad(Math.floor(t / 60)) + ':' + pad(t % 60) + ' / ' + s.remainingPercent + '%';
+          if ($('status').textContent !== status)
+              $('status').textContent = status;
+          controls();
+          requestAnimationFrame(frame);
+      }
+      let busy = false;
+      function controls() {
+          const live = engine.state === 'PERFORMING';
+          const play = $('play');
+          const complete = engine.state === 'COMPLETED';
+          const label = complete ? 'COMPLETED' : live ? 'PAUSE' : 'PLAY';
+          const playLabel = $('playLabel');
+          if (playLabel.textContent !== label) {
+              playLabel.textContent = label;
+              play.toggleAttribute('data-complete', complete);
+          }
+          play.disabled = busy || !engine.lanes.length || engine.score.complete;
+      }
+      function addSource(lanes, file, decoded) {
+          if (decoded.numberOfChannels !== 2 || !decoded.length)
+              throw new Error('Expected stereo audio');
+          for (let side = 0; side < decoded.numberOfChannels; side++) {
+              const buffer = engine.ctx.createBuffer(1, decoded.length, engine.ctx.sampleRate);
+              buffer.copyToChannel(decoded.getChannelData(side), 0);
+              lanes.push({ file, side, buffer, get data() { return buffer.getChannelData(0); } });
+          }
+      }
+      function reset(lanes = engine.lanes, timing) {
+          let started = performance.now();
+          engine.reset(lanes);
+          if (timing) timing.scoreMs = performance.now() - started;
+          started = performance.now();
+          playedBits = lanes.map(l => new Uint8Array(Math.ceil(l.buffer.length / 8)));
+          if (timing) timing.consumptionMs = performance.now() - started;
+          started = performance.now();
+          peaks = lanes.map(lane => basePeaks(lane).slice());
+          if (timing) timing.peakCopiesMs = performance.now() - started;
+          queue.clear();
+          started = performance.now();
+          layout(true);
+          if (timing) timing.canvasMs = performance.now() - started;
+          $('loading').hidden = lanes.length > 0;
+          $('message').textContent = '';
+      }
+      async function action(fn) {
+          if (busy)
+              return;
+          busy = true;
+          controls();
+          try {
+              await fn();
+          }
+          catch (e) {
+              $('loading').hidden = false;
+              $('message').textContent = String(e);
+          }
+          finally {
+              busy = false;
+              controls();
+              if (document.hidden && !engine.worker && engine.state === 'PERFORMING')
+                  void engine.pause();
+          }
+      }
+      const fullscreen = $('fullscreen');
+      const root = document.documentElement;
+      const isFullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+      function updateFullscreen() {
+          const active = isFullscreen();
+          fullscreen.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+          fullscreen.setAttribute('aria-label', fullscreen.title);
+          fullscreen.querySelector('path').setAttribute('d', active
+              ? 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5'
+              : 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');
+      }
+      fullscreen.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+      fullscreen.onclick = async () => {
+          try {
+              if (isFullscreen())
+                  await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+              else
+                  await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+          } catch (error) {
+              console.warn(error);
+          }
+      };
+      document.addEventListener('fullscreenchange', updateFullscreen);
+      document.addEventListener('webkitfullscreenchange', updateFullscreen);
+      updateFullscreen();
+      $('play').onclick = () => action(() => engine.state === 'PERFORMING' ? engine.pause() : engine.play());
+      cv.onclick = () => $('play').click();
+      const info = $('info');
+      $('infoToggle').onclick = () => info.showModal();
+      function outsideInfo(event) {
+          const { left, right, top, bottom } = info.getBoundingClientRect();
+          return event.target === info && (event.clientX < left || event.clientX >= right ||
+              event.clientY < top || event.clientY >= bottom);
+      }
+      let pressedOutsideInfo = false;
+      info.addEventListener('pointerdown', e => { pressedOutsideInfo = outsideInfo(e); });
+      info.addEventListener('click', e => {
+          if (pressedOutsideInfo && outsideInfo(e))
+              info.close();
+          pressedOutsideInfo = false;
+      });
+      document.addEventListener('keydown', e => {
+          if (info.open || e.code !== 'Space' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+              e.isComposing || e.target.isContentEditable || e.target.closest('input, select, textarea, a'))
+              return;
+          e.preventDefault();
+          if (busy || e.repeat || engine.state === 'COMPLETED')
+              return;
+          $('play').click();
+      });
+      // Without a worker timer, background throttling would starve the scheduler, so pause instead.
+      if (!engine.worker)
+          document.addEventListener('visibilitychange', () => {
+              if (document.hidden)
+                  action(() => engine.pause());
+          });
+      const volume = $('vol');
+      volume.oninput = () => {
+          engine.cfg.vol = volume.valueAsNumber / 100;
+          engine.master.gain.setTargetAtTime(engine.cfg.vol, engine.ctx.currentTime, 0.015);
+      };
+      const sources = [
+          '01.m4a', '02.m4a', '03.m4a', '04.m4a',
+          '05.m4a', '06.m4a', '07.m4a', '08.m4a',
+          '09.m4a', '10.m4a', '11.m4a', '12.m4a',
+          '13.m4a', '14.m4a', '15.m4a', '16.m4a',
+      ];
+      function progress(count) {
+          const percent = 100 * count / sources.length;
+          $('message').textContent = 'LOADING\n' + pad(count) + ' / ' + sources.length;
+          $('progress').firstElementChild.style.width = percent + '%';
+      }
+      const FETCH_WINDOW = 2;
+      async function fetchSource(name, row, signal, timing) {
+          const started = performance.now();
+          row.fetchStartMs = started - timing.started;
+          const response = await fetch('./assets/' + name, { signal });
+          if (!response.ok)
+              throw new Error('HTTP ' + response.status);
+          const compressed = await response.arrayBuffer();
+          row.fetchMs = performance.now() - started;
+          row.compressedBytes = compressed.byteLength;
+          const resource = performance.getEntriesByName(response.url, 'resource').at(-1);
+          row.transferBytes = resource?.startTime >= started ? resource.transferSize ?? null : null;
+          return compressed;
+      }
+      async function decodeSource(compressed, row) {
+          const started = performance.now();
+          const decoded = await engine.ctx.decodeAudioData(compressed);
+          row.decodeMs = performance.now() - started;
+          row.pcmBytes = decoded.length * decoded.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
+          return decoded;
+      }
+      async function loadAssets(timing) {
+          const lanes = [];
+          $('retry').hidden = true;
+          $('progress').hidden = false;
+          progress(0);
+          const controller = new AbortController();
+          // The window includes the source being decoded. Refill it only after that source is stored.
+          const pending = new Map();
+          timing.sources = sources.map(name => ({ name }));
+          function prefetch(index) {
+              const row = timing.sources[index];
+              if (row) {
+                  pending.set(index, fetchSource(row.name, row, controller.signal, timing).then(
+                      compressed => ({ compressed }),
+                      error => ({ error })
+                  ));
+              }
+          }
+          let current;
+          try {
+              for (let index = 0; index < FETCH_WINDOW; index++) prefetch(index);
+              for (const [index, row] of timing.sources.entries()) {
+                  current = row.name;
+                  const result = await pending.get(index);
+                  pending.delete(index);
+                  if (result.error) throw result.error;
+                  const decoded = await decodeSource(result.compressed, row);
+                  let started = performance.now();
+                  addSource(lanes, index, decoded);
+                  row.lanesMs = performance.now() - started;
+                  prefetch(index + FETCH_WINDOW);
+                  started = performance.now();
+                  basePeaks(lanes[lanes.length - 2]);
+                  basePeaks(lanes[lanes.length - 1]);
+                  row.peaksMs = performance.now() - started;
+                  row.readyMs = performance.now() - timing.started;
+                  progress(index + 1);
+              }
+              current = 'WAVEFORMS';
+              $('message').textContent = 'PREPARING WAVEFORMS';
+              // Let the browser paint the completed progress bar before the initial waveform draw.
+              const started = performance.now();
+              await new Promise(resolve => setTimeout(resolve, 32));
+              timing.progressPaintWaitMs = performance.now() - started;
+              reset(lanes, timing);
+              $('status').hidden = false;
+              return true;
+          } catch (error) {
+              console.error(current, error);
+              reset([]);
+              $('message').textContent = 'LOADING ERROR · ' + current;
+              $('retry').hidden = false;
+          } finally {
+              controller.abort();
+              pending.clear();
+              $('progress').hidden = true;
+          }
+      }
+      async function startLoading() {
+          if (busy) return;
+          const started = performance.now();
+          const timing = { started, engineMs, sampleRate: engine.ctx.sampleRate, fetchWindowSize: FETCH_WINDOW, sources: [] };
+          let success;
+          await action(async () => { success = await loadAssets(timing); });
+          timing.totalMs = performance.now() - started;
+          timing.success = Boolean(success);
+          for (const key of ['fetchMs', 'decodeMs', 'lanesMs', 'peaksMs', 'pcmBytes', 'compressedBytes']) {
+              timing[key] = timing.sources.reduce((sum, row) => sum + (row[key] ?? 0), 0);
+          }
+          // fetchMs sums individual requests. fetchActiveMs counts overlapping requests only once.
+          const fetched = timing.sources.filter(row => row.fetchMs !== undefined);
+          let fetchEnd = 0;
+          timing.fetchActiveMs = 0;
+          for (const row of fetched) {
+              const end = row.fetchStartMs + row.fetchMs;
+              timing.fetchActiveMs += Math.max(0, end - Math.max(fetchEnd, row.fetchStartMs));
+              fetchEnd = Math.max(fetchEnd, end);
+          }
+          timing.fetchWindowMs = fetchEnd - (fetched[0]?.fetchStartMs ?? 0);
+          if (success) {
+              timing.transferBytes = fetched.every(row => row.transferBytes !== null)
+                  ? fetched.reduce((sum, row) => sum + row.transferBytes, 0) : null;
+              timing.compressedWindowBytesUpperBound = Math.max(...timing.sources.map((_, index) =>
+                  timing.sources.slice(index, index + FETCH_WINDOW)
+                      .reduce((sum, row) => sum + row.compressedBytes, 0)));
+              timing.consumptionDataBytes = playedBits.reduce((sum, bits) => sum + bits.byteLength, 0)
+                  + engine.lanes.reduce((sum, lane) => sum + lane.base.byteLength, 0)
+                  + peaks.reduce((sum, cache) => sum + cache.byteLength, 0);
+              timing.decodedSourceBytesUpperBound = Math.max(...timing.sources.map(row => row.pcmBytes));
+          }
+          console.info('DEDUPE loading', timing);
+          console.table(timing.sources);
+      }
+      $('retry').onclick = startLoading;
+      document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+      addEventListener('dragover', e => e.preventDefault());
+      addEventListener('drop', e => e.preventDefault());
+      startLoading();
+      frame();
+    </script>
+  </body>
+</html>

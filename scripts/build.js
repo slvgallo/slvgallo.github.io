@@ -1,8 +1,8 @@
 const fs = require('fs-extra');
 const path = require('path');
 const { thumbnailSources } = require('../js/thumbnails.mjs');
-const { checkLinks } = require('./check-links');
 const { canCopyPublicationPath } = require('./publish-paths');
+const { checkLinks } = require('./check-links');
 const { generateMediaHTML } = require('./media');
 const { readCustomContent, readDescriptionHtml } = require('./custom-content');
 const { escapeHtml, serializeJson, urlAttribute, assertWorkId } = require('./html');
