@@ -54,7 +54,6 @@ function updateFullscreenIcon(active) {
   icon.setAttribute('d', active
     ? 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5'
     : 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');
-  icon.style.strokeWidth = active ? '2.8' : '';
   icon.style.strokeLinecap = 'square';
   icon.style.strokeLinejoin = 'miter';
 }

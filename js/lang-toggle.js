@@ -143,12 +143,15 @@ export function initLangToggle() {
     setTransitioning(true);
 
     try {
-      if (window.matchMedia(LANGUAGE_TRANSITION.media).matches) {
-        const preparation = { language: lang, promise: Promise.resolve() };
-        document.dispatchEvent(new CustomEvent('site:beforelanguagechange', {
-          detail: preparation
-        }));
+      const preparation = { language: lang, promise: null };
+      document.dispatchEvent(new CustomEvent('site:beforelanguagechange', {
+        detail: preparation
+      }));
+      try {
         await preparation.promise;
+      } catch (error) {
+        console.warn('Could not prepare language change:', error);
+        return;
       }
 
       const transitionComponent = await loadTransitionComponent();

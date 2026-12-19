@@ -116,6 +116,7 @@
     let runtimeController = new AbortController();
     let descriptionReady = Promise.resolve();
     let preparedLanguageContent = null;
+    const contentByLanguage = new Map();
     const scheduledTimers = new Set();
 
     // Shared utilities
@@ -388,6 +389,8 @@
     }
 
     async function loadContent(signal, language = currentLanguage) {
+      if (contentByLanguage.has(language)) return contentByLanguage.get(language);
+
       const manifestUrl = sourcesManifestUrl(language);
       const manifest = await fetchJson(manifestUrl, "Sources manifest", signal);
       validateManifest(manifest, language);
@@ -418,27 +421,13 @@
       if (!contents.length) {
         throw new Error("No content source could be loaded.");
       }
-      return contents;
+      const content = collectContent(contents);
+      // Retry unavailable sources on a later visit instead of caching a partial corpus.
+      if (contents.length === sourceUrls.length) contentByLanguage.set(language, content);
+      return content;
     }
 
-    function selectInitialEntries(contents) {
-      const entriesByCategory = Object.fromEntries(
-        CATEGORY_ORDER.map(category => [category, []])
-      );
-
-      for (const content of contents) {
-        for (const category of CATEGORY_ORDER) {
-          for (const entry of content.categories[category]) {
-            entriesByCategory[category].push({
-              id: entry.id,
-              text: entry.text.trim(),
-              sourceId: content.source.id,
-              category
-            });
-          }
-        }
-      }
-
+    function selectInitialEntries(entriesByCategory) {
       return Object.fromEntries(
         CATEGORY_ORDER.map(category => [
           category,
@@ -463,11 +452,9 @@
         paragraph.className = "paragraph";
         paragraph.dataset.category = category;
 
-        for (const text of splitSentences(
-          initialEntriesByCategory[category].text,
-          language,
-          segmenter
-        )) {
+        const sentences = splitSentences(initialEntriesByCategory[category].text, language, segmenter);
+        if (!sentences.length) throw new Error(`Sentence segmentation failed: ${category}`);
+        for (const text of sentences) {
           const sentence = document.createElement("span");
           sentence.className = "sentence";
           sentence.textContent = text;
@@ -484,18 +471,15 @@
       if (!integratedMode || !["en", "ja"].includes(language) || language === currentLanguage) return;
 
       await descriptionReady;
-      cancelCurrentRun();
       const signal = runtimeController.signal;
-      const contents = await loadContent(signal, language);
-      if (signal.aborted) return;
+      const content = await loadContent(signal, language);
+      signal.throwIfAborted();
 
-      const initialEntriesByCategory = selectInitialEntries(contents);
+      const initialEntriesByCategory = selectInitialEntries(content.entriesByCategory);
       renderLanguagePreview(language, initialEntriesByCategory);
-      preparedLanguageContent = {
-        language,
-        contents,
-        initialEntriesByCategory
-      };
+      // Keep the current document editing until its replacement is ready.
+      cancelCurrentRun();
+      preparedLanguageContent = { language, content, initialEntriesByCategory };
     }
 
     function composeInitialParagraphs(entriesByCategory, initialEntriesByCategory = null) {
@@ -515,7 +499,7 @@
       });
     }
 
-    function initializeContent(contents, initialEntriesByCategory = null) {
+    function collectContent(contents) {
       const sourceIds = new Set();
       const entryIds = new Set();
       const nextTitlePool = [];
@@ -560,6 +544,10 @@
         }
       }
 
+      return { entriesByCategory, nextTitlePool };
+    }
+
+    function initializeContent({ entriesByCategory, nextTitlePool }, initialEntriesByCategory = null) {
       const allEntries = CATEGORY_ORDER.flatMap(
         category => entriesByCategory[category]
       );
@@ -1673,9 +1661,9 @@
 
     async function start(signal = runtimeController.signal, prepared = null) {
       try {
-        const contents = prepared?.contents ?? await loadContent(signal);
+        const content = prepared?.content ?? await loadContent(signal);
         if (signal.aborted) return;
-        initializeContent(contents, prepared?.initialEntriesByCategory);
+        initializeContent(content, prepared?.initialEntriesByCategory);
         if (
           paragraphs.length !== CATEGORY_ORDER.length ||
           paragraphs.some(paragraph => !paragraph.sentences.length)
