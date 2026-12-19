@@ -11,7 +11,6 @@
       :root {
         --bg: #111;
         --text: #eee;
-        --muted: #888;
         --inactive: #666;
         --line: #333;
         --font: YakuHanJP, "Noto Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
@@ -75,6 +74,8 @@
         background: rgb(17 17 17 / 92%);
         border: 1px solid var(--text);
         overflow: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
       }
       #info::backdrop { background: rgb(0 0 0 / 24%); }
       #info header { gap: 1em; padding: .75rem 0; }
@@ -84,7 +85,6 @@
       #infoText p { margin: 0 0 .85em; }
       .information-logo { display: block; width: 44px; margin: 3rem auto 1rem; }
       .information-logo img { display: block; width: 100%; height: auto; }
-      #info { overscroll-behavior: contain; touch-action: pan-y; }
       footer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; font-size: var(--control); }
       footer button { font-size: inherit; }
       #play { display: grid; align-content: center; text-align: left; }
@@ -108,20 +108,13 @@
         stroke-width: 1.7;
         stroke-linecap: square;
       }
-      input[type=range] { width: 100%; height: 24px; appearance: none; cursor: pointer; }
-      input::-webkit-slider-runnable-track { height: 1px; background: var(--inactive); }
-      input::-webkit-slider-thumb { appearance: none; width: 2px; height: 13px; margin-top: -6px; background: var(--text); }
-      input::-moz-range-track { height: 1px; background: var(--inactive); }
-      input::-moz-range-thumb { width: 2px; height: 13px; border: none; border-radius: 0; background: var(--text); }
-      #vol::-webkit-slider-runnable-track { height: 2px; }
-      #vol::-webkit-slider-thumb { margin-top: -5.5px; }
-      #vol::-moz-range-track { height: 2px; }
-      @media (max-width: 650px) {
-        footer { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
-        footer div, footer div:last-child { flex-wrap: wrap; gap: 0 8px; }
-        footer div:last-child { grid-area: 2 / 2; }
-        footer div:first-child { grid-area: 2 / 1; }
-        #status { grid-area: 1 / 1 / 2 / -1; }
+      #vol { appearance: none; cursor: pointer; }
+      #vol::-webkit-slider-runnable-track { height: 2px; background: var(--inactive); }
+      #vol::-webkit-slider-thumb { appearance: none; width: 2px; height: 13px; margin-top: -5.5px; background: var(--text); }
+      #vol::-moz-range-track { height: 2px; background: var(--inactive); }
+      #vol::-moz-range-thumb { width: 2px; height: 13px; border: none; border-radius: 0; background: var(--text); }
+      @media (max-width: 380px) {
+        footer { font-size: min(var(--control), 3.45vw); letter-spacing: normal; gap: 4px; }
       }
       @media (max-width: 290px) { body > header { padding-top: 8px; } }
       @media (max-width: 480px) {
@@ -157,7 +150,7 @@
     <footer>
       <div>
         <button id="play" type="button" aria-keyshortcuts="Space" disabled>
-          <span id="playLabel">PLAY</span><span class="play-width" aria-hidden="true">PAUSE</span>
+          <span id="playLabel">START</span><span class="play-width" aria-hidden="true">RESUME</span>
         </button>
       </div>
       <span id="status" hidden></span>
@@ -174,9 +167,9 @@
         <p>Audiovisual Composition</p>
         <p>16 SOURCES<br>32 CHANNELS<br>130 BPM<br>8/8 TIME SIGNATURE</p>
         <h2>STATEMENT</h2>
-        <p>DEDUPE refers to data deduplication. This work treats both human creation and AI generation as processes of replicating and recombining existing information.</p>
-        <p>A short piece of music was composed and used as the basis for sixteen AI-generated tracks with different instrumentation and musical styles. Rather than detecting actual acoustic similarities, the work assumes that all sixteen tracks are redundant copies of existing information and simulates the process of their removal through performance.</p>
-        <p>The program works with thirty-two channels of audio data derived from the left and right channels of the sixteen stereo tracks. Fragments from these channels are selected and recombined probabilistically. Each sample is played only once, and the corresponding portions of the waveforms are progressively erased. The performance ends once every sample has been played.</p>
+        <p>DEDUPE refers to data deduplication. This work simulates the process of deduplication through performance.</p>
+        <p>A short piece of music was used as the basis for sixteen AI-generated tracks with different instrumentation and musical styles. Regardless of any actual acoustic similarity, all sixteen tracks are assumed to be redundant copies of existing information and designated for removal.</p>
+        <p>Both human creation and AI generation are regarded as processes of replicating and recombining existing information.</p>
       </div>
       <a class="information-logo" href="/works/2612-4.html" target="_top" aria-label="DEDUPE project page">
         <img src="https://res.cloudinary.com/ddwxt9vnm/image/upload/e_negate,f_png,w_176/v1770835387/slv_dvvrdo.svg" alt="slvgallo">
@@ -234,25 +227,11 @@
               ],
           },
       };
-      const defaults = {
-          density: 0.35,
-          variation: 0.5,
-          lock: 0.9,
-          stereo: 0.75,
-          reverse: 0.1,
-          pulse: 0.1,
-          reverb: 0.1,
-          delay: 0.1,
-          ...autoConfig.modulation.base,
-          vol: 1,
-          seed: 1,
-      };
       function span(c, from, to) {
           return c.reverse ? [c.hi - to, c.hi - from] : [c.lo + from, c.lo + to];
       }
       // All coordinates are integer frames at the context sample rate. Endpoints are exclusive.
       class Score {
-          rate;
           rows;
           remaining;
           total = 0;
@@ -260,13 +239,11 @@
           history = [];
           pending = [];
           random;
-          constructor(lengths, rate, seed) {
-              this.rate = rate;
-              this.random = rngOf(seed * 7919);
+          constructor(lengths, rate) {
               this.rows = lengths.map((length) => {
                   this.total += length;
                   const cells = [];
-for (let lo = 0, i = 1; lo < length; i++) {
+                  for (let lo = 0, i = 1; lo < length; i++) {
                       const hi = Math.min(length, Math.round(i * STEP * rate));
                       cells.push({ lo, hi, state: 'AVAILABLE' });
                       lo = hi;
@@ -293,7 +270,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
               const rand = this.random;
               const pick = (n) => Math.floor(rand() * n);
               const depth = 1 + Math.floor(cfg.density * (2 + rand() * 3));
-              const free = [depth, depth, depth];
+              const free = [depth, depth];
               const busyFiles = new Set();
               for (const clip of active) {
                   const lane = lanes[clip.lane];
@@ -349,7 +326,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
                   this.pending.push(clip);
                   this.history.push(clip);
               };
-              const sides = [0, 1, 2].map(side => pool.filter(i => lanes[i].side === side));
+              const sides = [0, 1].map(side => pool.filter(i => lanes[i].side === side));
               const firstSide = sides[0].length && sides[1].length && rand() < 0.5 ? 1 : 0;
               const first = sides[firstSide], other = sides[1 - firstSide];
               const take = (options, count) => {
@@ -371,7 +348,6 @@ for (let lo = 0, i = 1; lo < length; i++) {
                   }
               }
               take(other, slots);
-              take(sides[2], free[2]);
               return result;
           }
           advance(now) {
@@ -398,6 +374,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
           return items.find(item => (choice -= item[2]) < 0);
       }
       function* centroidChanges(group, firstBar, random) {
+          const lockIndex = group.ids.indexOf('lock');
           let bar = firstBar;
           let center = null;
           let previous = null;
@@ -415,6 +392,9 @@ for (let lo = 0, i = 1; lo < length; i++) {
                       if (!previous) return target;
                       return previous[i] + Math.max(-group.maxStep, Math.min(group.maxStep, target - previous[i]));
                   });
+                  // Keep the shared centroid and random draws intact for STEREO.
+                  if (bar === firstBar && lockIndex !== -1)
+                      values[lockIndex] = group.centers[0][lockIndex];
                   previous = values;
                   yield { bar, values: Object.fromEntries(group.ids.map((id, i) => [id, values[i] / 100])) };
                   bar += choose(group.driftBars, random);
@@ -426,8 +406,6 @@ for (let lo = 0, i = 1; lo < length; i++) {
           const { base, checkBars, chance, durationBars, cooldownBars, rampFraction, events } = settings;
           const inRange = ([min, max]) => min + Math.floor(random() * (max - min + 1));
           let bar = firstBar;
-          yield { bar, values: base };
-          bar += checkBars;
           while (true) {
               if (random() < chance) {
                   const [xf, pan] = weighted(events, random);
@@ -443,7 +421,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
                   bar += Math.ceil((returned + cooldownBars - bar) / checkBars) * checkBars;
               } else {
                   // Keep the lookahead bounded even when a long run of checks finds no event.
-                  yield { bar, values: {} };
+                  yield { bar, values: bar === firstBar ? base : {} };
                   bar += checkBars;
               }
           }
@@ -457,9 +435,32 @@ for (let lo = 0, i = 1; lo < length; i++) {
       }
       const TAIL = 5; // seconds the reverb and delay tails ring after the last clip
       const TIMER_SRC = 'let t=0;onmessage=e=>{clearInterval(t);if(e.data>0)t=setInterval(()=>postMessage(0),e.data)}';
+      const MASTER_GAIN = 10 ** (3 / 20);
+      let wakeLock;
+      let wakeRequest = 0;
+      function releaseScreen() {
+          wakeRequest++;
+          wakeLock?.release().catch(() => {});
+          wakeLock = null;
+      }
+      async function keepScreenOn() {
+          if (document.hidden || !navigator.wakeLock) return;
+          const request = ++wakeRequest;
+          try {
+              const lock = await navigator.wakeLock.request('screen');
+              if (request !== wakeRequest || document.hidden || engine.state !== 'PERFORMING') {
+                  await lock.release();
+                  return;
+              }
+              wakeLock = lock;
+          } catch {
+              // Playback also works when the browser denies the request.
+          }
+      }
       class Engine {
           autoTracks = [];
           startAuto() {
+              this.lastAutoFrame = -1;
               this.autoTracks = [];
               if (!this.origin || this.state === 'COMPLETED') return;
               const now = this.now;
@@ -477,6 +478,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
               streams.push(modulationChanges(autoConfig.modulation, firstBar, randomFor(streams.length), drawDuration));
               this.autoTracks = streams.map(events => {
                   const track = { events, drawDuration, ramps: {}, upcoming: events.next().value };
+                  Object.assign(this.cfg, track.upcoming.values);
                   this.planAutoRamp(track);
                   return track;
               });
@@ -494,9 +496,13 @@ for (let lo = 0, i = 1; lo < length; i++) {
               }
               track.next = { bar, time, ramps };
           }
+          lastAutoFrame = -1;
           advanceAuto(now) {
               if (!this.autoTracks.length) return;
               if (!this.score.remaining.some(Boolean)) now = Math.min(now, this.end);
+              // The scheduler and display can observe the same audio frame.
+              if (this.lastAutoFrame === now) return;
+              this.lastAutoFrame = now;
               for (const track of this.autoTracks) {
                   while (track.next.time <= now) {
                       track.ramps = track.next.ramps;
@@ -522,7 +528,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
               }
               return cfg;
           }
-          appliedPan = defaults.pan;
+          appliedPan;
           applyPan(value) {
               this.appliedPan = value;
               for (const [node, direction] of this.panners)
@@ -533,9 +539,10 @@ for (let lo = 0, i = 1; lo < length; i++) {
           master = this.ctx.createGain();
           limiter = this.ctx.createDynamicsCompressor();
           lanes = [];
-          cfg = { ...defaults };
-          score = new Score([], this.ctx.sampleRate, 1);
+          cfg = { vol: 1 };
+          score = new Score([], this.ctx.sampleRate);
           state = 'BEFORE START';
+          interrupted = false;
           timer = 0;
           fxTimer = 0;
           k = 0;
@@ -544,7 +551,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
           voices = new Map();
           panners = new Map();
           effects = null;
-          effectsRandom = rngOf(1);
+          effectsRandom;
           startEffects() {
               const ctx = this.ctx, noise = rngOf(130), output = ctx.createGain();
               output.connect(this.master);
@@ -614,7 +621,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
               }
               // Left and right lanes are mono buffers, so position them explicitly.
               const pan = ctx.createStereoPanner();
-              const direction = [-1, 1, 0][side];
+              const direction = side === 0 ? -1 : 1;
               pan.pan.value = direction * cfg.pan;
               this.panners.set(pan, direction);
               signal.connect(pan);
@@ -644,9 +651,14 @@ for (let lo = 0, i = 1; lo < length; i++) {
               l.release.value = 0.12;
               this.master.connect(l);
               l.connect(this.ctx.destination);
-              // A worker timer keeps scheduling when the tab is in the background.
+              // Keep the scheduling clock independent of waveform rendering.
               try {
-                  this.worker = new Worker(URL.createObjectURL(new Blob([TIMER_SRC], { type: 'text/javascript' })));
+                  const url = URL.createObjectURL(new Blob([TIMER_SRC], { type: 'text/javascript' }));
+                  try {
+                      this.worker = new Worker(url);
+                  } finally {
+                      URL.revokeObjectURL(url);
+                  }
                   this.worker.onmessage = () => {
                       if (this.state === 'PERFORMING')
                           this.tick();
@@ -706,7 +718,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
               this.voices.clear();
               this.stopEffects();
               this.lanes = lanes;
-              this.score = new Score(lanes.map((l) => l.buffer.length), this.ctx.sampleRate, this.cfg.seed);
+              this.score = new Score(lanes.map((l) => l.buffer.length), this.ctx.sampleRate);
               this.k = this.origin = this.end = 0;
               this.autoTracks = [];
               this.state = 'BEFORE START';
@@ -714,7 +726,17 @@ for (let lo = 0, i = 1; lo < length; i++) {
           async play() {
               if (!this.lanes.length || this.state === 'COMPLETED' || this.state === 'PERFORMING')
                   return;
+              if (document.hidden) return;
+              this.interrupted = false;
+              const gain = this.master.gain;
+              gain.cancelScheduledValues(0);
+              gain.value = 0;
+              gain.setValueAtTime(0, this.ctx.currentTime);
               await this.ctx.resume();
+              if (this.interrupted || document.hidden || this.ctx.state !== 'running') {
+                  await this.ctx.suspend();
+                  return;
+              }
               if (this.state === 'BEFORE START') {
                   this.cfg.seed = Math.floor(Math.random() * 2 ** 32);
                   this.score.random = rngOf(this.cfg.seed * 7919);
@@ -723,37 +745,51 @@ for (let lo = 0, i = 1; lo < length; i++) {
                   this.origin = this.now + Math.round(0.08 * this.ctx.sampleRate);
                   this.k = 0;
                   this.startAuto();
+                  this.appliedPan = this.cfg.pan;
               }
               this.state = 'PERFORMING';
-              this.master.gain.cancelScheduledValues(0);
-              this.master.gain.value = this.cfg.vol;
+              const now = this.ctx.currentTime;
+              gain.setValueAtTime(0, now);
+              gain.linearRampToValueAtTime(this.cfg.vol * MASTER_GAIN, now + 0.012);
+              void keepScreenOn();
               this.startTimer();
               this.tick();
           }
-          async pause() {
-              if (this.state !== 'PERFORMING')
-                  return;
-              // Freeze the rendered sample clock, including partial clips and future reservations.
+          async pause(immediate = false) {
+              if (this.state !== 'PERFORMING') return;
               this.stopTimer();
+              releaseScreen();
+              this.state = 'PAUSED';
+              const gain = this.master.gain;
+              const now = this.ctx.currentTime;
+              const level = gain.value;
+              gain.cancelScheduledValues(0);
+              gain.setValueAtTime(level, now);
+              if (!immediate && this.ctx.state === 'running') {
+                  gain.linearRampToValueAtTime(0, now + 0.008);
+                  await new Promise(resolve => setTimeout(resolve, 12));
+              }
+              // Suspend the audio clock with all reservations and voices intact.
               await this.ctx.suspend();
               this.advanceAuto(this.now);
               this.score.advance(this.now);
               if (this.score.complete) {
                   this.state = 'COMPLETED';
-                  await this.ctx.resume();
-                  this.finishEffects();
+                  this.stopEffects();
               }
-              else
-                  this.state = 'PAUSED';
           }
           tick() {
+              if (this.state !== 'PERFORMING') return;
               const sr = this.ctx.sampleRate, now = this.now;
               this.advanceAuto(now);
               this.score.advance(now);
               if (this.score.complete) {
                   this.state = 'COMPLETED';
                   this.stopTimer();
+                  releaseScreen();
                   this.finishEffects();
+                  controls();
+                  requestFrame();
                   return;
               }
               const more = () => this.score.remaining.some(Boolean);
@@ -816,16 +852,13 @@ for (let lo = 0, i = 1; lo < length; i++) {
 
       // Controls and waveform display
       const $ = (id) => document.getElementById(id);
-      const engineStarted = performance.now();
       const engine = new Engine();
-      const engineMs = performance.now() - engineStarted;
       const cv = $('cv'), g = cv.getContext('2d');
-      $('title').textContent = document.title;
       const ink = document.createElement('canvas'), pen = ink.getContext('2d');
       const AMPLITUDE = 2.5, HEIGHT_LIMIT = 0.98;
       const WHITE = '#fff', NORMAL_ALPHA = (0xbb - 0x11) / (0xff - 0x11);
       let width = 0, height = 0, dpr = 1;
-      let playedBits = [], peaks = [];
+      let playedBits = [];
       const BLOCK = 256;
       const queue = new Map();
       function layout(force = false) {
@@ -856,6 +889,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
           layoutRequest = requestAnimationFrame(() => {
               layoutRequest = 0;
               layout();
+              requestFrame();
           });
       }
       new ResizeObserver(requestLayout).observe(cv);
@@ -866,27 +900,20 @@ for (let lo = 0, i = 1; lo < length; i++) {
           }, { once: true });
       }
       watchPixelRatio();
-      // Recompute whole affected columns, including unplayed samples from adjacent clips.
-      // Peak of every 256-sample block, over samples that have not been played yet.
-      function basePeaks(l) {
-          if (!l.base) {
-              const data = l.data;
-              const n = Math.ceil(l.buffer.length / BLOCK), arr = new Float32Array(n);
-              for (let blk = 0; blk < n; blk++) {
-                  let p = 0;
-                  for (let j = blk * BLOCK, e = Math.min(l.buffer.length, j + BLOCK); j < e; j++) {
-                      const v = Math.abs(data[j]);
-                      if (v > p)
-                          p = v;
-                  }
-                  arr[blk] = p;
-              }
-              l.base = arr;
+      // One mutable peak per block. A consumed sample never becomes available again.
+      function initialPeaks(data) {
+          const result = new Float32Array(Math.ceil(data.length / BLOCK));
+          for (let block = 0; block < result.length; block++) {
+              const end = Math.min(data.length, (block + 1) * BLOCK);
+              let peak = 0;
+              for (let i = block * BLOCK; i < end; i++)
+                  peak = Math.max(peak, Math.abs(data[i]));
+              result[block] = peak;
           }
-          return l.base;
+          return result;
       }
       function refreshPeaks(lane, a, b) {
-          const data = engine.lanes[lane].data, bits = playedBits[lane], arr = peaks[lane];
+          const data = engine.lanes[lane].data, bits = playedBits[lane], arr = engine.lanes[lane].peaks;
           for (let blk = Math.floor(a / BLOCK); blk <= Math.floor((b - 1) / BLOCK); blk++) {
               let p = -1;
               for (let j = blk * BLOCK, e = Math.min(data.length, j + BLOCK); j < e; j++)
@@ -899,7 +926,7 @@ for (let lo = 0, i = 1; lo < length; i++) {
           }
       }
       function columnPeak(lane, data, i, next) {
-          const bits = playedBits[lane], arr = peaks[lane];
+          const bits = playedBits[lane], arr = engine.lanes[lane].peaks;
           let peak = -1;
           const scan = (from, to) => {
               for (let j = from; j < to; j++)
@@ -946,11 +973,14 @@ for (let lo = 0, i = 1; lo < length; i++) {
           }
       }
       const pad = (v) => String(v).padStart(2, '0');
+      let frameRequest = 0;
+      function requestFrame() {
+          if (!frameRequest && engine.lanes.length)
+              frameRequest = requestAnimationFrame(frame);
+      }
       function frame() {
-          if (!engine.lanes.length) {
-              requestAnimationFrame(frame);
-              return;
-          }
+          frameRequest = 0;
+          if (!engine.lanes.length) return;
           const s = engine.score;
           if (engine.state === 'PERFORMING')
               engine.advanceAuto(engine.now);
@@ -999,47 +1029,45 @@ for (let lo = 0, i = 1; lo < length; i++) {
           const status = pad(Math.floor(t / 60)) + ':' + pad(t % 60) + ' / ' + s.remainingPercent + '%';
           if ($('status').textContent !== status)
               $('status').textContent = status;
-          controls();
-          requestAnimationFrame(frame);
+          if (engine.state === 'PERFORMING') requestFrame();
       }
       let busy = false;
+      const labels = {
+          'BEFORE START': 'START', PERFORMING: 'PAUSE', PAUSED: 'RESUME', COMPLETED: 'COMPLETED',
+      };
       function controls() {
-          const live = engine.state === 'PERFORMING';
           const play = $('play');
           const complete = engine.state === 'COMPLETED';
-          const label = complete ? 'COMPLETED' : live ? 'PAUSE' : 'PLAY';
+          const label = labels[engine.state];
           const playLabel = $('playLabel');
           if (playLabel.textContent !== label) {
               playLabel.textContent = label;
               play.toggleAttribute('data-complete', complete);
           }
-          play.disabled = busy || !engine.lanes.length || engine.score.complete;
+          const disabled = busy || !engine.lanes.length || complete;
+          if (play.disabled !== disabled) play.disabled = disabled;
       }
       function addSource(lanes, file, decoded) {
           if (decoded.numberOfChannels !== 2 || !decoded.length)
               throw new Error('Expected stereo audio');
-          for (let side = 0; side < decoded.numberOfChannels; side++) {
+          const pair = [];
+          for (let side = 0; side < 2; side++) {
               const buffer = engine.ctx.createBuffer(1, decoded.length, engine.ctx.sampleRate);
               buffer.copyToChannel(decoded.getChannelData(side), 0);
-              lanes.push({ file, side, buffer, get data() { return buffer.getChannelData(0); } });
+              const peaks = initialPeaks(buffer.getChannelData(0));
+              pair.push({ file, side, buffer, peaks, get data() { return buffer.getChannelData(0); } });
           }
+          lanes.push(...pair);
       }
-      function reset(lanes = engine.lanes, timing) {
-          let started = performance.now();
+      function reset(lanes) {
           engine.reset(lanes);
-          if (timing) timing.scoreMs = performance.now() - started;
-          started = performance.now();
-          playedBits = lanes.map(l => new Uint8Array(Math.ceil(l.buffer.length / 8)));
-          if (timing) timing.consumptionMs = performance.now() - started;
-          started = performance.now();
-          peaks = lanes.map(lane => basePeaks(lane).slice());
-          if (timing) timing.peakCopiesMs = performance.now() - started;
+          playedBits = lanes.map(lane => new Uint8Array(Math.ceil(lane.buffer.length / 8)));
           queue.clear();
-          started = performance.now();
           layout(true);
-          if (timing) timing.canvasMs = performance.now() - started;
-          $('loading').hidden = lanes.length > 0;
+          frame();
+          $('loading').hidden = true;
           $('message').textContent = '';
+          $('status').hidden = false;
       }
       async function action(fn) {
           if (busy)
@@ -1056,8 +1084,9 @@ for (let lo = 0, i = 1; lo < length; i++) {
           finally {
               busy = false;
               controls();
-              if (document.hidden && !engine.worker && engine.state === 'PERFORMING')
-                  void engine.pause();
+              if (engine.state !== 'BEFORE START') requestFrame();
+              if (engine.state === 'PERFORMING' && (document.hidden || engine.ctx.state !== 'running'))
+                  interruptPlayback();
           }
       }
       const fullscreen = $('fullscreen');
@@ -1110,148 +1139,166 @@ for (let lo = 0, i = 1; lo < length; i++) {
               return;
           $('play').click();
       });
-      // Without a worker timer, background throttling would starve the scheduler, so pause instead.
-      if (!engine.worker)
-          document.addEventListener('visibilitychange', () => {
-              if (document.hidden)
-                  action(() => engine.pause());
-          });
+      function interruptPlayback(immediate = false) {
+          engine.interrupted = true;
+          if (engine.state === 'PERFORMING' && !busy) {
+              void action(() => engine.pause(immediate));
+              return;
+          }
+          releaseScreen();
+          if (engine.ctx.state === 'running' && engine.origin) {
+              // A page can be frozen during a fade, or the OS can restore audio independently.
+              void engine.ctx.suspend().catch(() => {});
+          }
+      }
+      document.addEventListener('visibilitychange', () => {
+          if (document.hidden) interruptPlayback();
+      });
+      window.addEventListener('pagehide', () => interruptPlayback(true));
+      document.addEventListener('freeze', () => interruptPlayback(true));
+      engine.ctx.addEventListener('statechange', () => {
+          if (engine.ctx.state !== 'running' && engine.state === 'PERFORMING')
+              interruptPlayback(true);
+          else if (engine.ctx.state === 'running' && engine.state === 'PAUSED' && !busy)
+              interruptPlayback(true);
+      });
       const volume = $('vol');
       volume.oninput = () => {
           engine.cfg.vol = volume.valueAsNumber / 100;
-          engine.master.gain.setTargetAtTime(engine.cfg.vol, engine.ctx.currentTime, 0.015);
+          if (engine.state === 'PERFORMING' || engine.state === 'COMPLETED')
+              engine.master.gain.setTargetAtTime(engine.cfg.vol * MASTER_GAIN, engine.ctx.currentTime, 0.015);
       };
-      const sources = [
-          '01.m4a', '02.m4a', '03.m4a', '04.m4a',
-          '05.m4a', '06.m4a', '07.m4a', '08.m4a',
-          '09.m4a', '10.m4a', '11.m4a', '12.m4a',
-          '13.m4a', '14.m4a', '15.m4a', '16.m4a',
-      ];
-      function progress(count) {
-          const percent = 100 * count / sources.length;
-          $('message').textContent = 'LOADING\n' + pad(count) + ' / ' + sources.length;
-          $('progress').firstElementChild.style.width = percent + '%';
-      }
       const FETCH_WINDOW = 2;
-      async function fetchSource(name, row, signal, timing) {
-          const started = performance.now();
-          row.fetchStartMs = started - timing.started;
-          const response = await fetch('./assets/' + name, { signal });
-          if (!response.ok)
-              throw new Error('HTTP ' + response.status);
-          const compressed = await response.arrayBuffer();
-          row.fetchMs = performance.now() - started;
-          row.compressedBytes = compressed.byteLength;
-          const resource = performance.getEntriesByName(response.url, 'resource').at(-1);
-          row.transferBytes = resource?.startTime >= started ? resource.transferSize ?? null : null;
-          return compressed;
+      let sources = [];
+      const loadedLanes = [];
+      let progressRequest = 0;
+      function updateProgress() {
+          if (progressRequest) return;
+          progressRequest = requestAnimationFrame(() => {
+              progressRequest = 0;
+              let received = 0, total = 0;
+              for (const source of sources) {
+                  received += source.received;
+                  total += Math.max(source.bytes, source.received);
+              }
+              const preparing = sources.length > 0 && sources.every(source => source.complete);
+              const percent = total ? Math.min(99.99, Math.floor(received * 10000 / total) / 100) : 0;
+              $('message').textContent = preparing ? 'PREPARING' : 'LOADING ' + percent.toFixed(2).padStart(5, '0') + '%';
+              $('progress').firstElementChild.style.width = (preparing ? 100 : percent) + '%';
+          });
       }
-      async function decodeSource(compressed, row) {
-          const started = performance.now();
-          const decoded = await engine.ctx.decodeAudioData(compressed);
-          row.decodeMs = performance.now() - started;
-          row.pcmBytes = decoded.length * decoded.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
-          return decoded;
-      }
-      async function loadAssets(timing) {
-          const lanes = [];
-          $('retry').hidden = true;
-          $('progress').hidden = false;
-          progress(0);
-          const controller = new AbortController();
-          // The window includes the source being decoded. Refill it only after that source is stored.
-          const pending = new Map();
-          timing.sources = sources.map(name => ({ name }));
-          function prefetch(index) {
-              const row = timing.sources[index];
-              if (row) {
-                  pending.set(index, fetchSource(row.name, row, controller.signal, timing).then(
-                      compressed => ({ compressed }),
-                      error => ({ error })
-                  ));
+      async function fetchWithRetry(url, signal, read) {
+          for (let attempt = 0; ; attempt++) {
+              let response;
+              try {
+                  response = await fetch(url, { signal });
+                  if (!response.ok) throw new Error('HTTP ' + response.status);
+                  return await read(response);
+              } catch (error) {
+                  const status = response?.status;
+                  if (signal.aborted || attempt >= 2 ||
+                      (status && !response.ok && status < 500 && status !== 408 && status !== 429))
+                      throw error;
+                  await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt));
+                  signal.throwIfAborted();
               }
           }
-          let current;
+      }
+      async function fetchSource(source, signal) {
+          if (source.buffer) return source.buffer;
+          source.buffer = await fetchWithRetry('./assets/' + source.name, signal, async response => {
+              if (!response.body?.getReader) return response.arrayBuffer();
+              const reader = response.body.getReader();
+              const chunks = [];
+              let size = 0;
+              while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  chunks.push(value);
+                  size += value.byteLength;
+                  // Retransmitted prefixes count only once, even with a stale manifest.
+                  source.received = Math.max(source.received, size);
+                  updateProgress();
+              }
+              if (!size) throw new Error('Empty audio');
+              const data = new Uint8Array(size);
+              let offset = 0;
+              for (const chunk of chunks) {
+                  data.set(chunk, offset);
+                  offset += chunk.byteLength;
+              }
+              return data.buffer;
+          });
+          source.bytes = source.received = source.buffer.byteLength;
+          source.complete = true;
+          updateProgress();
+          return source.buffer;
+      }
+      async function loadAssets() {
+          $('retry').hidden = true;
+          $('progress').hidden = false;
+          updateProgress();
+          const controller = new AbortController();
+          const pending = new Map();
+          function prefetch(index) {
+              if (index >= sources.length) return;
+              pending.set(index, fetchSource(sources[index], controller.signal).then(
+                  buffer => ({ buffer }), error => ({ error })
+              ));
+          }
+          let current = 'MANIFEST';
           try {
-              for (let index = 0; index < FETCH_WINDOW; index++) prefetch(index);
-              for (const [index, row] of timing.sources.entries()) {
-                  current = row.name;
+              if (!sources.length) {
+                  const manifest = await fetchWithRetry('./assets/manifest.json', controller.signal, response => response.json());
+                  if (!Array.isArray(manifest) || manifest.length !== 16 ||
+                      new Set(manifest.map(item => item.name)).size !== manifest.length ||
+                      !manifest.every(item => /^\d{2}\.m4a$/.test(item.name) && Number.isSafeInteger(item.bytes) && item.bytes > 0))
+                      throw new Error('Invalid audio manifest');
+                  sources = manifest.map(({ name, bytes }) => ({ name, bytes, received: 0, complete: false }));
+              }
+              // Keep decoded stereo pairs and any completed prefetch across manual retries.
+              const first = loadedLanes.length / 2;
+              for (let i = first; i < first + FETCH_WINDOW; i++) prefetch(i);
+              for (let index = first; index < sources.length; index++) {
+                  const source = sources[index];
+                  current = source.name;
                   const result = await pending.get(index);
                   pending.delete(index);
                   if (result.error) throw result.error;
-                  const decoded = await decodeSource(result.compressed, row);
-                  let started = performance.now();
-                  addSource(lanes, index, decoded);
-                  row.lanesMs = performance.now() - started;
+                  source.buffer = null;
+                  try {
+                      const decoded = await engine.ctx.decodeAudioData(result.buffer);
+                      addSource(loadedLanes, index, decoded);
+                  } catch (error) {
+                      source.complete = false;
+                      source.received = 0;
+                      throw error;
+                  }
                   prefetch(index + FETCH_WINDOW);
-                  started = performance.now();
-                  basePeaks(lanes[lanes.length - 2]);
-                  basePeaks(lanes[lanes.length - 1]);
-                  row.peaksMs = performance.now() - started;
-                  row.readyMs = performance.now() - timing.started;
-                  progress(index + 1);
               }
               current = 'WAVEFORMS';
-              $('message').textContent = 'PREPARING WAVEFORMS';
-              // Let the browser paint the completed progress bar before the initial waveform draw.
-              const started = performance.now();
-              await new Promise(resolve => setTimeout(resolve, 32));
-              timing.progressPaintWaitMs = performance.now() - started;
-              reset(lanes, timing);
-              $('status').hidden = false;
-              return true;
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              reset(loadedLanes);
           } catch (error) {
               console.error(current, error);
-              reset([]);
+              controller.abort();
+              await Promise.all(pending.values());
               $('message').textContent = 'LOADING ERROR · ' + current;
               $('retry').hidden = false;
           } finally {
-              controller.abort();
-              pending.clear();
+              cancelAnimationFrame(progressRequest);
+              progressRequest = 0;
               $('progress').hidden = true;
           }
       }
-      async function startLoading() {
-          if (busy) return;
-          const started = performance.now();
-          const timing = { started, engineMs, sampleRate: engine.ctx.sampleRate, fetchWindowSize: FETCH_WINDOW, sources: [] };
-          let success;
-          await action(async () => { success = await loadAssets(timing); });
-          timing.totalMs = performance.now() - started;
-          timing.success = Boolean(success);
-          for (const key of ['fetchMs', 'decodeMs', 'lanesMs', 'peaksMs', 'pcmBytes', 'compressedBytes']) {
-              timing[key] = timing.sources.reduce((sum, row) => sum + (row[key] ?? 0), 0);
-          }
-          // fetchMs sums individual requests. fetchActiveMs counts overlapping requests only once.
-          const fetched = timing.sources.filter(row => row.fetchMs !== undefined);
-          let fetchEnd = 0;
-          timing.fetchActiveMs = 0;
-          for (const row of fetched) {
-              const end = row.fetchStartMs + row.fetchMs;
-              timing.fetchActiveMs += Math.max(0, end - Math.max(fetchEnd, row.fetchStartMs));
-              fetchEnd = Math.max(fetchEnd, end);
-          }
-          timing.fetchWindowMs = fetchEnd - (fetched[0]?.fetchStartMs ?? 0);
-          if (success) {
-              timing.transferBytes = fetched.every(row => row.transferBytes !== null)
-                  ? fetched.reduce((sum, row) => sum + row.transferBytes, 0) : null;
-              timing.compressedWindowBytesUpperBound = Math.max(...timing.sources.map((_, index) =>
-                  timing.sources.slice(index, index + FETCH_WINDOW)
-                      .reduce((sum, row) => sum + row.compressedBytes, 0)));
-              timing.consumptionDataBytes = playedBits.reduce((sum, bits) => sum + bits.byteLength, 0)
-                  + engine.lanes.reduce((sum, lane) => sum + lane.base.byteLength, 0)
-                  + peaks.reduce((sum, cache) => sum + cache.byteLength, 0);
-              timing.decodedSourceBytesUpperBound = Math.max(...timing.sources.map(row => row.pcmBytes));
-          }
-          console.info('DEDUPE loading', timing);
-          console.table(timing.sources);
+      function startLoading() {
+          return action(loadAssets);
       }
       $('retry').onclick = startLoading;
       document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
       addEventListener('dragover', e => e.preventDefault());
       addEventListener('drop', e => e.preventDefault());
       startLoading();
-      frame();
     </script>
   </body>
 </html>

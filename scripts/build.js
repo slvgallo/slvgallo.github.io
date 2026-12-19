@@ -373,7 +373,19 @@ const ogpImageUrl = 'https://res.cloudinary.com/ddwxt9vnm/image/upload/c_fill,w_
       });
     }
 
-    // sitemap.xml is generated directly, don't copy from src
+    // Use the exact files copied into this build, in stereo source order.
+    const dedupeDir = path.join(this.config.distDir, 'works', '2612-4');
+    if (fs.existsSync(path.join(dedupeDir, 'DEDUPE.html'))) {
+      const assets = path.join(dedupeDir, 'assets');
+      const manifest = fs.readdirSync(assets)
+        .filter(name => /^\d{2}\.m4a$/.test(name))
+        .sort()
+        .map(name => ({ name, bytes: fs.statSync(path.join(assets, name)).size }));
+      if (manifest.length !== 16 || manifest.some(source => !source.bytes)) {
+        throw new Error('DEDUPE requires 16 nonempty AAC sources');
+      }
+      fs.writeJsonSync(path.join(assets, 'manifest.json'), manifest, { spaces: 2 });
+    }
   }
 
   /**
