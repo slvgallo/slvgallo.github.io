@@ -73,6 +73,7 @@ for (const slot of document.querySelectorAll('.viewer3d')) {
     document.documentElement.style.overflow = 'hidden';
     preview.style.display = 'none';
     dialog.showModal();
+    window.gtag?.('event', 'viewer_3d_open');
     close.focus();
     wake();
   });
