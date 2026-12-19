@@ -48,7 +48,6 @@ function generateMediaHTML(mediaItem, isPriority = false, workTitle = '') {
           <iframe
             src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}"
             style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
-            frameborder="0"
             allowfullscreen
             allow="autoplay; encrypted-media; picture-in-picture"
             ${loading}>
@@ -61,7 +60,7 @@ function generateMediaHTML(mediaItem, isPriority = false, workTitle = '') {
           scSrc = `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${scSrc}&color=%230b0b0b&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=true&sharing=false`;
         }
         return `<div style="position: relative; padding-bottom: 66.67%; height: 0; overflow: hidden;">
-          <iframe src="${urlAttribute(scSrc)}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" width="100%" height="300" scrolling="no" frameborder="no" allow="autoplay; encrypted-media" loading="lazy"></iframe>
+          <iframe src="${urlAttribute(scSrc)}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" width="100%" height="300" scrolling="no" allow="autoplay; encrypted-media" loading="lazy"></iframe>
         </div>`;
 
       case 'processing':
@@ -71,7 +70,7 @@ function generateMediaHTML(mediaItem, isPriority = false, workTitle = '') {
           prSrc = `https://openprocessing.org/sketch/${skId}/embed/`;
         }
         return `<div class="processing-wrap">
-          <iframe src="${urlAttribute(prSrc)}" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope; xr-spatial-tracking"></iframe>
+          <iframe src="${urlAttribute(prSrc)}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope; xr-spatial-tracking"></iframe>
         </div>`;
 
       case 'viewer3d': {
@@ -99,7 +98,7 @@ function generateMediaHTML(mediaItem, isPriority = false, workTitle = '') {
           sfSrc += (sfSrc.includes('?') ? '&' : '?') + 'autospin=1&autostart=1&preload=1';
         }
         return `<div class="sketchfab-wrap">
-          <iframe src="${urlAttribute(sfSrc)}" frameborder="0" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope; xr-spatial-tracking"></iframe>
+          <iframe src="${urlAttribute(sfSrc)}" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope; xr-spatial-tracking"></iframe>
         </div>`;
 
       case 'html':
@@ -133,7 +132,7 @@ function generateMediaHTML(mediaItem, isPriority = false, workTitle = '') {
           ? ` style="${ratioVars.join('; ')}"`
           : '';
         return `<div class="html-wrap${ratioClass}"${ratioStyle}>
-          <iframe src="${urlAttribute(hSrc)}"${mediaItem.title ? ` title="${escapeHtml(mediaItem.title)}"` : ''} frameborder="0" allow="autoplay" allowfullscreen></iframe>
+          <iframe src="${urlAttribute(hSrc)}"${mediaItem.title ? ` title="${escapeHtml(mediaItem.title)}"` : ''} allow="autoplay" allowfullscreen></iframe>
         </div>`;
 
       case 'link-card':
