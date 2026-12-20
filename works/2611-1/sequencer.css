@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --bg: #f2f2f2; --text: #373b38;
+  --bg: #d5d5d5; --text: #373b38;
   --accent: #52654b;
   --panel-width: 225;
   --panel-height: 125;
@@ -175,7 +175,8 @@ button, select, input, textarea { font-family: var(--font-body); }
 .model-ready .row { z-index: 1; }
 .model-ready .knob-dial, .model-ready .led { background: transparent; box-shadow: none; border: 0; }
 .model-ready .step-toggle::before, .model-ready .knob-dial svg { visibility: hidden; }
-.model-ready .led.active { box-shadow: 0 0 5px 2px white, 0 0 13px 5px #ddf6ffbc; }
+.model-ready .led { outline: 1px solid #0003; }
+.model-ready .led.active { outline: none; background: white; box-shadow: 0 0 5px 2px white, 0 0 13px 5px #ddf6ffbc; }
 #model-error { position: fixed; right: 2em; top: 1em; font-size: 12px; }
 
 @media (max-height: 400px) {

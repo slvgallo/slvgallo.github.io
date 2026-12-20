@@ -34,7 +34,13 @@ function prepareControls(instrument) {
   instrument.updateMatrixWorld(true);
   const knobs = [], switches = [], lamps = [];
   const center = mesh => new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+  const panelMaterial = instrument.getObjectByName('Panel').material;
+  panelMaterial.envMapIntensity = 3.2;
+  // The panel's baked occlusion uses UVs specific to the panel.
+  const mountMaterial = panelMaterial.clone();
+  mountMaterial.aoMap = null;
   instrument.traverse(part => {
+    if (part.name.startsWith('ToggleMount_')) part.material = mountMaterial;
     if (part.userData.role === 'knob') knobs.push(part);
     if (part.name.endsWith('_Lever')) switches.push(part);
     if (part.name.endsWith('_Lens')) lamps.push(part);
@@ -54,6 +60,7 @@ function prepareControls(instrument) {
   const pointers = knobs.map(knob => {
     const top = knob.children.find(part => part.name.endsWith('_Top'));
     const mark = knob.children.find(part => part.name.endsWith('_BlackMark'));
+    top.material.envMapIntensity = 2.2;
     const height = knob.worldToLocal(center(top)).y;
     top.geometry = cap;
     top.position.set(0, height, 0);
@@ -73,7 +80,7 @@ function prepareControls(instrument) {
   });
   lamps.forEach(lamp => {
     lamp.material = lamp.material.clone();
-    lamp.material.color.setHex(0x686e70);
+    lamp.material.color.setHex(0xe4e4e4);
   });
   return { pointers, levers, lamps };
 }
@@ -109,7 +116,7 @@ export async function createInstrument(panel) {
     levers.forEach((lever, index) => {
       lever.rotation.y = buttons[index].classList.contains('on') ? Math.PI : 0;
       const active = leds[index].classList.contains('active');
-      lamps[index].material.emissive.setHex(active ? 0xffffff : 0);
+      lamps[index].material.emissive.setScalar(active ? 6 : .55);
     });
     renderer.render(scene, camera);
   }
