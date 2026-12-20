@@ -29,3 +29,43 @@ function simplifyProjectionPreview(data){
     })
   };
 }
+
+// Transform the last rendered SVG during a pinch. Rebuild its viewBox and
+// detail layers on release, or earlier if panning would expose missing tiles.
+function createPinchPreview(){
+  let base, frame=0;
+  function reset(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    base=null;
+    mapOverlay.style.transform='';
+    mapOverlay.style.willChange='';
+  }
+  function paint(){
+    frame=0;
+    if (!toggleInfinite.checked) wrapView();
+    const ratio=view.scale/base.scale;
+    const x=view.x-base.x*ratio;
+    const y=view.y-base.y*ratio;
+    if (toggleInfinite.checked){
+      const tile=cvWrap.offsetWidth*view.scale;
+      const {minX,maxX,minY,maxY}=base.range;
+      if (view.x+(minX-.5)*tile > -stage.clientWidth/2 ||
+          view.x+(maxX+.5)*tile < stage.clientWidth/2 ||
+          view.y+(minY-.5)*tile > -stage.clientHeight/2 ||
+          view.y+(maxY+.5)*tile < stage.clientHeight/2){
+        applyView();
+        return;
+      }
+    }
+    mapOverlay.style.transform=`translate3d(${x}px,${y}px,0) scale(${ratio})`;
+  }
+  function schedule(){
+    if (!base){
+      base={...view,range:visibleTileRange()};
+      mapOverlay.style.willChange='transform';
+    }
+    if (!frame) frame=requestAnimationFrame(paint);
+  }
+  return {schedule,reset};
+}

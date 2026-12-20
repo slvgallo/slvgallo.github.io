@@ -1,5 +1,13 @@
 // A touch hold uses the same action as a mouse context click.
 function addCanvasTouchHold(canvas, removalAt) {
+  // Limit selection suppression to the instrument surface.
+  const stage = canvas.closest('.stage');
+  for (const element of [stage, canvas]) {
+    element.style.webkitUserSelect = 'none';
+    element.style.userSelect = 'none';
+  }
+  stage.addEventListener('selectstart', event => event.preventDefault());
+
   let hold = null;
   let handled = false;
   let touch = false;
