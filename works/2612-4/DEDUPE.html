@@ -180,6 +180,7 @@
       </a>
     </dialog>
     <script type="module">
+      import { showInformation } from "../../js/information-dialog.js";
       // Playback engine
       const BPM = 130, BEAT = 60 / BPM, BAR = BEAT * 4, STEP = BEAT / 4;
       const ROOMS = [0.7, 1.8, 3.2];
@@ -1170,19 +1171,7 @@
       $('play').onclick = () => action(() => engine.state === 'PERFORMING' ? engine.pause() : engine.play());
       cv.onclick = () => $('play').click();
       const info = $('info');
-      $('infoToggle').onclick = () => info.showModal();
-      function outsideInfo(event) {
-          const { left, right, top, bottom } = info.getBoundingClientRect();
-          return event.target === info && (event.clientX < left || event.clientX >= right ||
-              event.clientY < top || event.clientY >= bottom);
-      }
-      let pressedOutsideInfo = false;
-      info.addEventListener('pointerdown', e => { pressedOutsideInfo = outsideInfo(e); });
-      info.addEventListener('click', e => {
-          if (pressedOutsideInfo && outsideInfo(e))
-              info.close();
-          pressedOutsideInfo = false;
-      });
+      $('infoToggle').onclick = () => showInformation(info);
       document.addEventListener('keydown', e => {
           if (info.open || e.code !== 'Space' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
               e.isComposing || e.target.isContentEditable || e.target.closest('input, select, textarea, a'))

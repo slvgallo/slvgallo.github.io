@@ -1,23 +1,9 @@
+import { showInformation } from '../../../js/information-dialog.js';
+
 const button = document.querySelector('#information');
 const dialog = document.querySelector('#information-dialog');
 const text = document.querySelector('#information-text');
 let loading;
-let pressedOutside = false;
-
-function isOutside(event) {
-  if (event.target !== dialog) return false;
-  const { left, right, top, bottom } = dialog.getBoundingClientRect();
-  return event.clientX < left || event.clientX >= right
-    || event.clientY < top || event.clientY >= bottom;
-}
-
-dialog.addEventListener('pointerdown', event => {
-  pressedOutside = isOutside(event);
-});
-dialog.addEventListener('click', event => {
-  if (pressedOutside && isOutside(event)) dialog.close();
-  pressedOutside = false;
-});
 
 async function loadDescription() {
   text.textContent = 'Loading…';
@@ -32,8 +18,7 @@ async function loadDescription() {
 }
 
 button.addEventListener('click', () => {
-  pressedOutside = false;
-  dialog.showModal();
+  showInformation(dialog);
   loading ??= loadDescription().catch(() => {
     loading = undefined;
     text.textContent = 'Description unavailable.';
