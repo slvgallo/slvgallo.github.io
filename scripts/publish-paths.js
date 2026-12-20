@@ -14,7 +14,8 @@ function excludedPublicationPath(filename, root) {
 }
 
 function canCopyPublicationPath(source, root) {
-  return !excludedPublicationPath(source, root) && !fs.lstatSync(source).isSymbolicLink();
+  // *.content.html is embedded by the builder. Runtime HTML remains available.
+  return !source.endsWith('.content.html') && !excludedPublicationPath(source, root) && !fs.lstatSync(source).isSymbolicLink();
 }
 
 module.exports = { excludedPublicationPath, canCopyPublicationPath };
