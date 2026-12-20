@@ -47,7 +47,7 @@ select:focus-visible {
 .app {
   position: relative;
   height: 100%;
-  height: 100dvh;
+  height: var(--work-viewport-height, 100dvh);
   display: flex;
   flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
@@ -60,6 +60,8 @@ select:focus-visible {
   flex-direction: column;
 }
 .canvas {
+  position: relative;
+  overflow: hidden;
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -755,7 +757,7 @@ select:focus-visible {
 .info__line dd {
   color: var(--dim);
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .controls {
     justify-content: flex-start;
     padding-left: clamp(6px, 2vw, 14px);
@@ -781,7 +783,9 @@ select:focus-visible {
     row-gap: clamp(7px, 1.5vh, 14px);
   }
   .console__cells {
+    width: 100%;
     max-width: 26em;
+    min-width: 0;
   }
   .console__meters {
     grid-row: 4 / span 2;
@@ -850,30 +854,38 @@ select:focus-visible {
 @media (orientation: portrait) and (max-width: 720px) {
   .stage {
     position: relative;
+    container-type: size;
+    flex-basis: 0;
   }
   .canvas {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     height: auto;
   }
   .rhythm {
+    flex-direction: column;
+    justify-content: center;
     position: absolute;
     z-index: 1;
     top: 50%;
     left: 50%;
-    flex-direction: column;
-    gap: clamp(6px, 1.8vw, 9px);
     transform: translate(-50%, -50%);
     pointer-events: none;
+    gap: clamp(2px, 1.3cqh, 9px);
   }
   .rhythm__half {
     flex: none;
+  }
+  .rhythm__phrase {
+    width: auto;
+    aspect-ratio: auto;
+    font-size: clamp(11px, 5cqh, 15px);
   }
   .dots {
     gap: clamp(5px, 1.7vw, 7px);
   }
   .dot {
-    width: clamp(10px, 3.15vw, 13px);
     pointer-events: auto;
+    width: min(clamp(10px, 3.15vw, 13px), max(9px, 4cqh));
   }
   .dot:after {
     inset: -9px -1px;
@@ -886,5 +898,22 @@ select:focus-visible {
   :root {
     --label: 10px;
     --value: 10px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 720px) and (max-height: 380px) {
+  .controls {
+    gap: 5px;
+    padding-block: 8px 14px;
+  }
+  .console {
+    grid-template-rows: repeat(4, var(--row));
+    row-gap: 5px;
+  }
+  .console__meters {
+    grid-row: 3 / span 2;
+  }
+  .breath {
+    flex-basis: 8px;
   }
 }

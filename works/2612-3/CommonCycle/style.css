@@ -24,12 +24,14 @@ html.embedded:not(:fullscreen) body { background: transparent; }
 html:fullscreen { background: var(--background); }
 .work {
   block-size: 100vh;
-  block-size: 100dvh;
-  min-block-size: 310px;
+  block-size: var(--work-viewport-height, 100dvh);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--gap);
-  padding: var(--space);
+  padding: max(var(--space), env(safe-area-inset-top))
+    max(var(--space), env(safe-area-inset-right))
+    max(var(--space), env(safe-area-inset-bottom))
+    max(var(--space), env(safe-area-inset-left));
 }
 .work-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--gap) 1.5em; }
 h1, p, dl, dd { margin: 0; }
@@ -108,7 +110,7 @@ dd { white-space: nowrap; }
 }
 #information-dialog {
   width: min(42rem, calc(100% - 24px));
-  max-height: 85dvh;
+  max-height: calc(var(--work-viewport-height, 100dvh) * .85);
   padding: 0 1rem 1rem;
   color: var(--text);
   background: rgb(245 245 245 / 92%);
@@ -153,7 +155,7 @@ dd { white-space: nowrap; }
 
 @media (max-width: 850px) {
   .work-footer { grid-template-columns: minmax(0, 1fr); }
-  .time-grid, .information-controls { grid-area: 1 / 1; }
-  .information-controls { justify-self: end; margin-bottom: calc(var(--leading) * 1em); }
-  .work-footer dd { white-space: normal; overflow-wrap: normal; }
+  .time-grid > div { min-width: 0; }
+  .time-grid dd { white-space: normal; overflow-wrap: anywhere; }
+  .information-controls { justify-self: end; }
 }

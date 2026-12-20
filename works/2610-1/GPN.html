@@ -23,10 +23,10 @@ button{box-shadow:none}
 .btn{appearance:none;color:var(--accent);border:1px solid var(--accent-dim);border-radius:50%;width:52px;height:52px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;padding:0;font-size:12px;letter-spacing:.04em;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .btn:hover{border-color:var(--accent);background:rgba(0,0,0,.1)}.btn:disabled{opacity:.35;cursor:default}.btn:disabled:hover{border-color:var(--line)}
 .btn:focus-visible,select:focus-visible,input[type=range]:focus-visible,.languages button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.dock{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;gap:8px}
+.dock{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--work-viewport-bottom, 0px));z-index:4;display:flex;gap:8px}
 .dock-transport{left:calc(18px + env(safe-area-inset-left,0px))}
 .dock-menu{left:50%;transform:translateX(-50%)}
-.editor{position:fixed;inset:auto;bottom:calc(66px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);margin:0;height:fit-content;z-index:3;color:var(--ink);width:min(760px,calc(100vw - 32px));max-height:calc(100svh - 82px - env(safe-area-inset-bottom,0px));padding:16px;border:0;border-radius:0;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:auto}
+.editor{position:fixed;inset:auto;bottom:calc(66px + env(safe-area-inset-bottom,0px) + var(--work-viewport-bottom, 0px));left:50%;transform:translateX(-50%);margin:0;height:fit-content;z-index:3;color:var(--ink);width:min(760px,calc(100vw - 32px));max-height:calc(var(--work-viewport-height, 100svh) - 82px - env(safe-area-inset-bottom,0px));padding:16px;border:0;border-radius:0;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:auto}
 .editor{display:block;opacity:1;visibility:visible;pointer-events:auto;scrollbar-width:none;transition:opacity .24s ease,visibility 0s linear 0s}
 .editor:not([open]){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
 .editor::-webkit-scrollbar{display:none}
@@ -76,7 +76,7 @@ h2{margin:16px 0 10px;padding-top:16px;border-top:1px solid var(--line);font-fam
 @media(max-width:760px){
  .row select{min-height:40px;font-size:16px}
  .row input[type=range]{height:32px;background:linear-gradient(var(--line),var(--line)) center / 100% 2px no-repeat}
- .editor{top:calc(12px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));left:calc(16px + env(safe-area-inset-left,0px));width:auto;height:auto;max-height:none;transform:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .editor{top:calc(12px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px) + var(--work-viewport-bottom, 0px));left:calc(16px + env(safe-area-inset-left,0px));width:auto;height:auto;max-height:none;transform:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 }
 .editor-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .editor-column{min-width:0}
@@ -119,6 +119,7 @@ h2{margin:16px 0 10px;padding-top:16px;border-top:1px solid var(--line);font-fam
 .awaiting-first-play #dock-restart{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.is-resetting .reset-icon{animation:none}}
 </style>
+  <script defer src="../../js/work-viewport.js"></script>
 </head>
 <body class="awaiting-first-play">
 <main>

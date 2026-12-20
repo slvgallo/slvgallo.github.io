@@ -172,7 +172,7 @@
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     background:var(--bg);
   }
-  canvas{ display:block; touch-action:none; cursor:grab; }
+  canvas{ display:block; -webkit-touch-callout:none; touch-action:none; cursor:grab; }
   .panel{
     position:fixed; bottom:66px; left:50%; z-index:15;
     width:var(--panel-width);
@@ -555,7 +555,7 @@
     <div class="stage">
       <canvas
         id="canvas"
-        aria-label="Rhythm rings. Drag outside the center plus to move, pinch to zoom, and double click outside the center plus to reset the view. Left click the center plus to add a ring; right click it to remove the outermost ring. Left click a ring to increase its hit count; right click to decrease its hit count."
+        aria-label="Rhythm rings. Drag outside the center plus to move, pinch to zoom, and double click outside the center plus to reset the view. Click or tap the center plus to add a ring. Right-click or touch and hold it to remove the outermost ring. Click or tap a ring to increase its hit count. Right-click or touch and hold a ring to decrease its hit count."
       ></canvas>
     </div>
     <aside class="panel" id="controlPanel" aria-hidden="true" inert>
@@ -570,8 +570,8 @@
       <div class="section">
         <h2>Controls</h2>
         <dl class="control-guide">
-          <dt>Center +</dt><dd>Left Click: add ring · Right Click: remove outer ring</dd>
-          <dt>Ring</dt><dd>Left Click: increase hit count · Right Click: decrease hit count</dd>
+          <dt>Center +</dt><dd>Click or tap: add ring · Right-click or hold: remove outer ring</dd>
+          <dt>Ring</dt><dd>Click or tap: increase hit count · Right-click or hold: decrease hit count</dd>
           <dt>View</dt><dd>Drag: move · Pinch: zoom · Double Click: reset view</dd>
           <dt>Sliders</dt><dd>Double Click: reset to default</dd>
           <dt>Space key</dt><dd>Play / Stop</dd>
@@ -690,6 +690,7 @@
   </main>
 </div>
 
+<script src="./touch-hold.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1495,17 +1496,23 @@
     }, 280);
   });
 
-  canvas.addEventListener('contextmenu', event=>{
-    if (centerControlAtPointer(event)){
-      event.preventDefault();
+  function removalAtPointer(event){
+    if (centerControlAtPointer(event)) return ()=>{
       if (rings.length > 0) startCenterPulse();
       removeOuterRing();
-      return;
-    }
+    };
     const ring = ringAtPointer(event);
-    if (!ring) return;
+    return ring ? ()=>{
+      if (rings.includes(ring)) adjustRingHitsFromCanvas(ring, -1);
+    } : null;
+  }
+
+  addCanvasTouchHold(canvas, removalAtPointer);
+  canvas.addEventListener('contextmenu', event=>{
+    const remove = removalAtPointer(event);
+    if (!remove) return;
     event.preventDefault();
-    adjustRingHitsFromCanvas(ring, -1);
+    remove();
   });
 
   canvas.addEventListener('dblclick', event=>{
