@@ -13,6 +13,9 @@
   --gap: 8px;
 }
 * { box-sizing: border-box; }
+html, body { overflow: hidden; touch-action: pan-x pan-y; }
+/* Let scroll gestures over the embedded player reach the work page. */
+html:not(.embedded), html:not(.embedded) body { overscroll-behavior: none; }
 body {
   margin: 0;
   color: var(--text);
@@ -42,6 +45,15 @@ h1 { font-family: var(--heading-font); font-size: var(--title-size); font-weight
 .controls, .controls label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap); }
 .controls { font-size: var(--control-size); column-gap: calc(var(--gap) + 4px); }
 button { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; border: 1px solid; padding: 4px 7px; cursor: pointer; }
+@keyframes listen-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #listen[aria-pressed="false"]:enabled {
+    animation: listen-pulse 2s ease-in-out infinite;
+  }
+}
 .volume-slider {
   --thumb-size: 10px;
   appearance: none;
@@ -116,6 +128,8 @@ dd { white-space: nowrap; }
   background: rgb(245 245 245 / 92%);
   border: 1px solid var(--text);
   overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 #information-dialog::backdrop { background: rgb(0 0 0 / 24%); }
 .information-header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: .75rem 0; }
