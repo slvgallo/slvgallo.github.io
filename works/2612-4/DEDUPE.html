@@ -28,7 +28,7 @@
       body {
         margin: 0;
         height: 100vh;
-        height: 100dvh;
+        height: var(--work-viewport-height, 100dvh);
         background: var(--bg);
         color: var(--text);
         font: var(--value)/1.35 var(--font);
@@ -36,6 +36,8 @@
         font-variant-numeric: tabular-nums;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr) auto;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
       }
       header, footer, footer div { display: flex; align-items: center; justify-content: space-between; }
       header, footer { padding: 15px var(--space); }
@@ -69,7 +71,7 @@
       #progress div { height: 100%; background: var(--text); width: 0; }
       #info {
         width: min(42rem, calc(100% - 24px));
-        max-height: 85dvh;
+        max-height: calc(var(--work-viewport-height, 100dvh) * .85);
         padding: 0 1rem 1rem;
         color: var(--text);
         background: rgb(17 17 17 / 92%);
@@ -129,7 +131,8 @@
         header #vol { height: 44px; touch-action: none; }
       }
     </style>
-  </head>
+    <script defer src="../../js/work-viewport.js"></script>
+</head>
   <body>
     <header>
       <h1 id="title">DEDUPE</h1>
@@ -924,6 +927,8 @@
           }
           width = Math.max(1, cv.width);
           height = cv.height / Math.max(1, engine.lanes.length);
+          // A size change repaints every lane, so fold in queued progress first.
+          updateWaveform(false);
           engine.lanes.forEach((l, i) => paint(i, 0, l.buffer.length));
       }
       let layoutRequest = 0;
