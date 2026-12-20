@@ -1,0 +1,173 @@
+  #stage{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    outline:none;
+    background:#f2f2f2;
+    touch-action:none;
+    user-select:none;
+  }
+  #stage:focus-visible{ box-shadow:none; }
+  .cv-wrap{
+    position:relative; width:min(100vw,var(--work-viewport-height, 100dvh)); height:min(100vw,var(--work-viewport-height, 100dvh));
+    transform-origin:50% 50%;
+    cursor:grab; touch-action:none; user-select:none;
+  }
+  .cv-wrap.is-dragging{ cursor:grabbing; }
+  #mapOverlay{
+    position:absolute; inset:0; z-index:2; width:100%; height:100%;
+    overflow:visible; pointer-events:none;
+  }
+  #mapOverlay path,
+  #mapOverlay use{ shape-rendering:geometricPrecision; }
+  .boundary-layer use,
+  #neBoundary50m path,
+  #neBoundary10m path{
+    fill:none; stroke:#000; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+  }
+  .vector-grid,
+  #vectorGrid15 path{
+    fill:none; stroke:#b8b8b8; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+  }
+  .vector-guide,
+  #canonicalGuides path{
+    fill:none; stroke:var(--equator); stroke-width:.85;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+  }
+  .tissot-indicatrices{
+    fill:rgba(40,104,215,.09); stroke:var(--gold); stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+    pointer-events:none;
+  }
+  .pole-markers{ pointer-events:none; }
+  .pole-marker circle,
+  .pole-marker text{
+    transform:scale(var(--label-inv,1));
+    transform-origin:var(--px) var(--py);
+    transform-box:view-box;
+  }
+  .pole-marker circle{
+    fill:#fff; stroke:var(--gold); stroke-width:1.2;
+    vector-effect:non-scaling-stroke;
+  }
+  .pole-marker text{
+    fill:var(--gold); stroke:#fff; stroke-width:3px;
+    paint-order:stroke; stroke-linejoin:round;
+    font-size:14px; font-weight:700;
+    dominant-baseline:middle;
+  }
+  .vector-frame{
+    fill:none; stroke:#b8b8b8; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+  }
+  #mapOverlay.frame-off .vector-frame{ display:none; }
+  .rotated-vector-layer{ display:none; pointer-events:none; }
+  #mapOverlay.orientation-off .rotated-vector-layer{ display:inline; }
+  .rotated-top-tile{ display:none; pointer-events:none; }
+  #mapOverlay.orientation-off .rotated-top-tile{ display:inline; }
+  #mapOverlay.vector-dragging .map-labels{ display:none; }
+  .rotated-country-preview{
+    display:none; fill:#fff; stroke:none;
+    pointer-events:none;
+  }
+  .rotated-country-preview-border{
+    display:none; fill:none; stroke:#000; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+    pointer-events:none;
+  }
+  #mapOverlay.vector-dragging .rotated-country-preview,
+  #mapOverlay.vector-dragging .rotated-country-preview-border{ display:inline; }
+  #mapOverlay.vector-dragging .rotated-countries-detail,
+  #mapOverlay.vector-dragging .rotated-country-borders{ display:none; }
+  .rotated-country{
+    fill:#fff; stroke:none;
+    pointer-events:all; transition:fill .12s ease;
+  }
+  .rotated-country-border{
+    fill:none; stroke:#000; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+    pointer-events:none;
+  }
+  .rotated-country:hover,
+  .rotated-country.hover-linked{ fill:#888; }
+  .rotated-antarctica-fill{ stroke:none; }
+  .rotated-antarctica-border{
+    fill:none; stroke:#000; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+    pointer-events:none;
+  }
+  .rotated-grid{
+    fill:none; stroke:#b8b8b8; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+  }
+  .rotated-guide{
+    fill:none; stroke:var(--equator); stroke-width:.85;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+  }
+  .country-area-layer{ pointer-events:all; }
+  .country-area{
+    fill:#fff; stroke:none;
+    pointer-events:all;
+    transition:fill .12s ease;
+  }
+  .country-area-border{
+    fill:none; stroke:#000; stroke-width:.65;
+    vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;
+    pointer-events:none;
+  }
+  .country-area:hover,
+  .country-area.hover-linked{ fill:#888; }
+  .detail-10m{ display:none; }
+  #mapOverlay[data-detail="10m"] .detail-50m{ display:none; }
+  #mapOverlay[data-detail="10m"] .detail-10m{ display:inline; }
+  #mapOverlay.borders-off .boundary-layer,
+  #mapOverlay.labels-off .map-labels,
+  #mapOverlay.grid-off .vector-grid,
+  #mapOverlay.guides-off .vector-guide,
+  #mapOverlay.orientation-off .boundary-layer,
+  #mapOverlay.orientation-off .country-area-layer,
+  #mapOverlay.orientation-off .canonical-country-tile,
+  #mapOverlay.orientation-off .vector-grid,
+  #mapOverlay.orientation-off .vector-guide{ display:none; }
+  #mapOverlay.borders-off .country-area-border{ stroke:none; }
+  #mapOverlay.land-off .country-area{ fill:transparent; }
+  #mapOverlay.borders-off .rotated-country-border,
+  #mapOverlay.borders-off .rotated-country-preview-border{ stroke:none; }
+  #mapOverlay.borders-off .rotated-antarctica-border{ stroke:none; }
+  #mapOverlay.land-off .rotated-country{ fill:transparent; }
+  #mapOverlay.land-off .rotated-country-preview{ fill:transparent; }
+  #mapOverlay.grid-off .rotated-grid,
+  #mapOverlay.guides-off .rotated-guide{ display:none; }
+  .country-label, .city-label circle, .city-label text{
+    transform:scale(var(--label-inv,1));
+    transform-origin:var(--lx) var(--ly);
+    transform-box:view-box;
+  }
+  .country-label{
+    display:none; text-anchor:middle; dominant-baseline:middle;
+    fill:#000; stroke:#fff; stroke-width:2.7px;
+    paint-order:stroke; stroke-linejoin:round;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .country-label.hover-active{ display:inline; }
+  .city-label{ display:none; pointer-events:all; cursor:default; }
+  .city-label circle{ fill:#000; stroke:#fff; stroke-width:.8px; vector-effect:non-scaling-stroke; }
+  .city-label .city-hit{ fill:transparent; stroke:transparent; stroke-width:0; pointer-events:all; }
+  .city-label text{
+    display:none;
+    fill:#000; stroke:#fff; stroke-width:2.4px;
+    paint-order:stroke; stroke-linejoin:round;
+    font-size:7.5px; font-weight:600; line-height:1;
+  }
+  .city-label:hover text{ display:inline; }
+  #mapOverlay[data-label-band="mid"] .city-label.country-hover-active,
+  #mapOverlay[data-label-band="mid"] .city-label.country-hover-active text,
+  #mapOverlay[data-label-band="high"] .city-label.country-hover-active,
+  #mapOverlay[data-label-band="high"] .city-label.country-hover-active text{
+    display:inline;
+  }
+  #mapOverlay[data-label-band="mid"] .city-label.city-major,
+  #mapOverlay[data-label-band="high"] .city-label{ display:inline; }
