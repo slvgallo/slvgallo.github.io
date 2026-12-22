@@ -43,7 +43,7 @@ button, select, input, textarea { font-family: var(--font-body); }
 .rack .cell, .rack .knob-wrap { gap: 0; }
 .rack .knob-dial { width: calc(6 * var(--rack-unit)); height: calc(6 * var(--rack-unit)); }
 .rack .knob-dial svg { width: 100%; height: 100%; }
-.rack .led { width: calc(1.3333 * var(--rack-unit)); height: calc(1.3333 * var(--rack-unit)); }
+.rack .led { width: calc(1.2267 * var(--rack-unit)); height: calc(1.2267 * var(--rack-unit)); }
 .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .knob-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; user-select: none; }
 .knob-label { display: none; position: absolute; top: calc(100% + 6px); left: 0; width: 100%; color: #62695f; font-size: clamp(8px, calc(var(--rack-unit) * 1.2), 11px); line-height: 1.3; text-align: center; white-space: nowrap; pointer-events: none; }
@@ -167,7 +167,11 @@ button, select, input, textarea { font-family: var(--font-body); }
 @media (max-width: 480px) { .volume-slider { width: max(44px, calc(50vw - 110px)); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .rack[aria-busy="true"] { visibility: hidden; }
-.rack.model-ready { background: none; box-shadow: none; border: 0; }
+.rack.model-ready {
+  background: none;
+  border: 0;
+  box-shadow: var(--rack-unit) calc(3 * var(--rack-unit)) calc(7 * var(--rack-unit)) #0002;
+}
 .model-ready canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none;
