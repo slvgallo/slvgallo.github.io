@@ -32,7 +32,7 @@ function setupLighting(scene) {
 
 function prepareControls(instrument) {
   instrument.updateMatrixWorld(true);
-  const knobs = [], switches = [], lamps = [];
+  const knobs = [], switches = [], lamps = [], mounts = [];
   const center = mesh => new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
   const panelMaterial = instrument.getObjectByName('Panel').material;
   panelMaterial.envMapIntensity = 3.2;
@@ -41,6 +41,7 @@ function prepareControls(instrument) {
   mountMaterial.aoMap = null;
   instrument.traverse(part => {
     if (part.name.startsWith('ToggleMount_')) part.material = mountMaterial;
+    if (part.name.startsWith('ToggleMount_') || part.name.endsWith('_Housing')) mounts.push(part);
     if (part.userData.role === 'knob') knobs.push(part);
     if (part.name.endsWith('_Lever')) switches.push(part);
     if (part.name.endsWith('_Lens')) lamps.push(part);
@@ -60,7 +61,10 @@ function prepareControls(instrument) {
   const pointers = knobs.map(knob => {
     const top = knob.children.find(part => part.name.endsWith('_Top'));
     const mark = knob.children.find(part => part.name.endsWith('_BlackMark'));
-    top.material.envMapIntensity = 2.2;
+    top.material.envMapIntensity = 1.55;
+    top.material.metalness = .55;
+    top.material.roughness = .28;
+    top.material.anisotropy = .46;
     const height = knob.worldToLocal(center(top)).y;
     top.geometry = cap;
     top.position.set(0, height, 0);
@@ -71,14 +75,19 @@ function prepareControls(instrument) {
     pivot.position.y = height - markHeight;
     return pivot;
   });
-  const levers = switches.map(lever => {
+  // CAD meshes have offset origins. Scale around each control's panel anchor.
+  function scaleControl(part, z) {
     const pivot = new THREE.Group();
-    pivot.position.set(center(lever).x, .004, .0125);
+    pivot.position.set(center(part).x, .003, z);
     instrument.add(pivot);
-    pivot.attach(lever);
+    pivot.attach(part);
+    pivot.scale.setScalar(.92);
     return pivot;
-  });
+  }
+  mounts.forEach(part => scaleControl(part, .0125));
+  const levers = switches.map(lever => scaleControl(lever, .0125));
   lamps.forEach(lamp => {
+    scaleControl(lamp, -.0125);
     lamp.material = lamp.material.clone();
     lamp.material.color.setHex(0xe4e4e4);
   });
