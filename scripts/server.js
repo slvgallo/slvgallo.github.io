@@ -4,6 +4,12 @@ const path = require('path');
 function createServer(root = path.join(__dirname, '..', 'dist')) {
   const app = express();
   app.disable('x-powered-by');
+  if (path.resolve(root) === path.resolve(__dirname, '../dist')) {
+    app.get('/works/2612-5/environment.js', (req, res) => {
+      res.set('Cache-Control', 'no-store');
+      res.sendFile(path.join(__dirname, 'lecture-preview.js'));
+    });
+  }
   app.use(express.static(root));
   return app;
 }

@@ -9,6 +9,7 @@ function excludedPublicationPath(filename, root) {
     /\.(?:log|sw[op]|bak|tmp|orig|key|p12|pfx|bundle)$|~$/.test(part)
   );
   if (excluded) return true;
+  if (segments.slice(0, 3).join('/') === 'works/2612-5/manuscripts') return true;
   return segments[0] === 'works' && segments[1] === '2612-3' &&
     ['readme.md', 'package.json'].includes(segments.at(-1));
 }

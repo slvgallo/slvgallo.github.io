@@ -29,10 +29,11 @@ function savePreferredLanguage(language) {
 function createTransitionLoader() {
   let modulePromise = null;
 
-  return function loadTransitionComponent() {
+  return function loadTransitionComponent(embedded = false) {
+    const media = embedded ? '(prefers-reduced-motion: no-preference)' : LANGUAGE_TRANSITION.media;
     if (
       !LANGUAGE_TRANSITION.enabled ||
-      !window.matchMedia(LANGUAGE_TRANSITION.media).matches
+      !window.matchMedia(media).matches
     ) {
       return Promise.resolve(null);
     }
@@ -154,12 +155,13 @@ export function initLangToggle() {
         return;
       }
 
-      const transitionComponent = await loadTransitionComponent();
+      const transitionComponent = await loadTransitionComponent(Boolean(preparation.createAnimation));
       if (transitionComponent) {
         await transitionComponent.run(
           sourceLanguage,
           lang,
-          commit
+          commit,
+          preparation.createAnimation?.()
         );
       } else {
         commit();

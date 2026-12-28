@@ -362,16 +362,10 @@ function animate(update) {
 }
 
 export function createLanguageTransition() {
-  if (!collectLanguagePairs().length) return null;
-
-  async function run(sourceLanguage, targetLanguage, commitLanguage) {
+  async function run(sourceLanguage, targetLanguage, commitLanguage, renderEmbedded) {
     // DESCRIPTION replaces its text nodes after every language change.
     // Recollect the current DOM so repeated transitions never use stale nodes.
     const pairs = collectLanguagePairs();
-    if (!pairs.length) {
-      commitLanguage();
-      return;
-    }
 
     const { transitions, activePairs } = prepareTransitions(
       pairs,
@@ -379,7 +373,7 @@ export function createLanguageTransition() {
       targetLanguage
     );
 
-    if (!transitions.length) {
+    if (!transitions.length && !renderEmbedded) {
       commitLanguage();
       return;
     }
@@ -387,12 +381,13 @@ export function createLanguageTransition() {
     const layoutLocks = activePairs.map(pair =>
       createLayoutLock(pair, sourceLanguage)
     );
-    const anchor = document.querySelector('.lang-buttons');
+    const anchor = transitions.length ? document.querySelector('.lang-buttons') : null;
     const restoreScrollAnchoring = disableScrollAnchoring();
     let anchorTopBeforeCommit = null;
 
     try {
       await animate(progress => {
+        renderEmbedded?.(progress);
         renderTransitions(transitions, progress);
         synchronizeLayoutHeights(layoutLocks);
       });
@@ -412,3 +407,5 @@ export function createLanguageTransition() {
 
   return { run };
 }
+
+export { TRANSITION_DURATION, TRANSITION_FPS, splitGraphemes, createGlyphSlots, renderGlyphSlot };

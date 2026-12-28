@@ -10,10 +10,11 @@
   --color-primary: #36393d;
   --color-secondary: #919191;
   --color-tertiary: #ccc;
+  --font-japanese: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 }
 
 html {
-  font-family: YakuHanJP, "Noto Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  font-family: YakuHanJP, "Noto Sans", var(--font-japanese);
   line-height: 1.15;
   -ms-text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
@@ -57,6 +58,10 @@ h5,
 h6 {
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 400;
+}
+
+html:lang(ja) :is(h1, h2, h3).heading-ja {
+  font-family: YakuHanJP, var(--font-japanese);
 }
 
 h1 a,
@@ -1071,6 +1076,34 @@ html.lang-ja-active .project-desc-lang.lang-ja {
   #project-desc [lang="en"] {
     text-align: left;
   }
+}
+
+/* Today’s Philosophy Lecture */
+.lecture-reading {
+  overflow-anchor: none;
+  overflow-wrap: anywhere;
+}
+
+.lecture-reading.busy {
+  overflow: hidden;
+}
+
+#project-desc .lecture-reading h2:first-child {
+  margin-top: 0;
+}
+
+.trace-meta {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 1rem;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.trace-phase {
+  margin-inline-start: auto;
+  text-align: end;
 }
 
 /* 言語切り替え */
