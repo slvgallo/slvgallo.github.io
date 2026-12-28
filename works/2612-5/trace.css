@@ -1,0 +1,170 @@
+.signal-band {
+  display: grid;
+  grid-template-columns: 46px repeat(var(--columns), minmax(0, 1fr));
+  --terminal: 20px;
+  --circuit: calc(var(--network-height) + 2 * var(--terminal));
+  grid-template-rows: 0 var(--circuit) 25px;
+  margin: 1.2rem 0;
+  font:
+    12px/var(--terminal) ui-monospace,
+    monospace;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: normal;
+}
+.signal-band.decoding {
+  grid-template-rows: 25px var(--circuit) 0;
+}
+.signal-character {
+  margin: 0 3px;
+  font: 15px/24px sans-serif;
+}
+.signal-character.source {
+  border-top: 1px solid #c5c5c5;
+}
+.signal-character.result {
+  border-bottom: 1px solid #c5c5c5;
+}
+.signal-byte {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column-reverse;
+  color: #777;
+}
+.signal-byte.active {
+  color: #145bdb;
+}
+.signal-network {
+  transform: scaleY(-1);
+  position: relative;
+  height: var(--network-height);
+  width: min(100%, 100px);
+  align-self: center;
+}
+.signal-network canvas,
+.signal-network svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.signal-byte polyline {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 0.8px;
+}
+.signal-byte circle {
+  stroke: currentColor;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.signal-byte.active polyline {
+  stroke-width: 1.6px;
+}
+.lecture-doc .bit-surface {
+  display: block;
+  container-type: inline-size;
+  font:
+    14px/18px ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: pre;
+}
+.bit-row,
+.bit-row canvas {
+  display: block;
+}
+.bit-row {
+  /* First and last two-digit values sit flush with the text edges. */
+  --pitch: calc((100cqw - 2ch) / var(--intervals));
+  overflow: clip;
+  margin-bottom: 5px;
+}
+.bit-hex {
+  word-spacing: calc(var(--pitch) - 3ch);
+}
+.bit-row canvas {
+  width: calc(var(--pitch) * var(--bytes));
+  margin-left: calc(1ch - var(--pitch) / 2);
+  height: 12px;
+}
+
+.signal-labels {
+  grid-area: 2/1;
+  display: grid;
+  grid-template-rows: var(--terminal) var(--contact-margin) repeat(7, var(--stage-height))
+    var(--contact-margin) var(--terminal);
+  align-items: center;
+  font:
+    10px/1 ui-monospace,
+    monospace;
+  text-align: left;
+  color: #787878;
+}
+.signal-labels::before,
+.signal-labels::after {
+  content: '';
+  grid-column: 1;
+}
+.signal-labels::before {
+  grid-row: 2;
+}
+.signal-labels::after {
+  grid-row: -3;
+}
+.signal-labels span:first-child,
+.signal-labels span:last-child {
+  color: #36393d;
+}
+.signal-byte:not(.active) svg {
+  opacity: 0.63;
+}
+.bit-row {
+  padding-left: calc(var(--skip) * var(--pitch));
+}
+.bit-hex .change {
+  color: #145bdb;
+  font-weight: 600;
+}
+.bit-hex .INSERT {
+  background: #145bdb;
+  color: white;
+}
+.bit-hex .DELETE {
+  text-decoration: line-through 2px;
+  color: #145bdb;
+}
+.bit-row:not(.marked) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 30px;
+}
+@media (max-width: 500px) {
+  .lecture-doc .bit-surface {
+    font-size: 12px;
+    line-height: 15px;
+  }
+  .bit-row {
+    margin-bottom: 3px;
+  }
+  .bit-row:not(.marked) {
+    contain-intrinsic-block-size: auto 27px;
+  }
+  .signal-band {
+    grid-template-columns: 34px repeat(var(--columns), minmax(0, 1fr));
+    font-size: 10px;
+  }
+  .signal-labels {
+    font-size: 9px;
+  }
+}
+
+.lecture-doc .hex {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  overflow-wrap: anywhere;
+}

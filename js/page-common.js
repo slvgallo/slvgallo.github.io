@@ -1,3 +1,4 @@
+import './heading-fonts.js';
 import { state } from './state.js';
 import { applyFilter, restoreScrollState, setupInfiniteScroll, setupStateSaving } from './filter.js';
 import { initNavigation } from './navigation.js';
@@ -16,7 +17,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   initFilterFocus();
 
   const isDescriptionPage = currentPage === '2608-1.html';
-  const descriptionLanguageButtons = isDescriptionPage
+  const isLecturePage = currentPage === '2612-5.html';
+  const descriptionLanguageButtons = isDescriptionPage || isLecturePage
     ? [...document.querySelectorAll('.lang-buttons button')]
     : [];
   descriptionLanguageButtons.forEach(button => { button.disabled = true; });
@@ -28,12 +30,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       initLangToggle();
     }
 
-    if (isDescriptionPage) {
+    if (isDescriptionPage || isLecturePage) {
       try {
-        // DESCRIPTION turns the generated work title and description into the artwork.
-        await import('../works/2608-1/description.js');
+        // Text works use the site's title and description as their reading view.
+        if (isLecturePage) await import('../works/2612-5/lecture.js');
+        else await import('../works/2608-1/description.js');
       } catch (error) {
-        console.error('Failed to initialize DESCRIPTION:', error);
+        console.error('Failed to initialize text work:', error);
       }
     }
   } finally {

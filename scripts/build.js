@@ -125,8 +125,9 @@ class SiteBuilder {
 
     const description = readDescriptionHtml(work, this.config.srcDir);
     const hasBilingualDescription = description?.bilingual ?? Boolean(work.desc_en && work.desc);
-    // DESCRIPTION fills these language containers after its corpus loads.
-    const descriptionContent = description ? description.html : work.presentation === 'self-editing-description'
+    // Text works populate the reading area themselves.
+    const descriptionContent = description ? description.html : work.presentation === 'lecture' ? ''
+      : work.presentation === 'self-editing-description'
       ? '<div class="project-desc-lang lang-en" lang="en"></div><div class="project-desc-lang lang-ja" lang="ja"></div>'
       : hasBilingualDescription
       ? `<div class="project-desc-lang lang-en" lang="en">${formatDescription(work.desc_en)}${sourceMarkup('Source')}</div><div class="project-desc-lang lang-ja" lang="ja">${formatDescription(work.desc)}${sourceMarkup('出典')}</div>`

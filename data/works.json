@@ -1,5 +1,20 @@
 [
   {
+    "id": "2612-5",
+    "appPages": [
+      "index.html"
+    ],
+    "title": "TODAY’S PHILOSOPHY LECTURE",
+    "thumb": "https://res.cloudinary.com/ddwxt9vnm/image/upload/v1798472912/TPL_fawu1h.png",
+    "tags": [
+      "code"
+    ],
+    "desc": "<p>哲学を主題とする365日間の文章作品。2027年1月1日から12月31日まで、毎日一篇の論考を日本語と英語で公開する。</p><p>AIがテーマを選び、論考を執筆し、翻訳する。人間は制作条件と公開システムを設計し、個々の論考の内容には原則として介入しない。</p><p>毎日、UTCの午前0時を迎える10分前に、その日の論考の暗号化が始まる。暗号文はビットの反転とバイトの挿入・削除を経て、翌日の論考へと復号される。</p>",
+    "desc_en": "<p>Each day in 2027, a new philosophical essay appears in Japanese and English. Over the ten minutes before midnight UTC, one essay transforms into the next.</p><p>AI selects the topics, writes the essays, and translates them. Humans set the conditions for production and design the publishing system. As a rule, they do not intervene in the content of individual essays.</p><p>The system encrypts the day's essay, flips bits and inserts or deletes bytes in the ciphertext, then decrypts the result to reveal the next day's essay.</p>",
+    "layout": "compact",
+    "presentation": "lecture"
+  },
+  {
     "id": "2612-4",
     "appPages": ["DEDUPE.html"],
     "title": "DEDUPE",
